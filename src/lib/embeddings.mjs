@@ -1,11 +1,15 @@
-import { pipeline } from "@huggingface/transformers";
-
 let extractor = null;
 
 async function getExtractor() {
   if (!extractor) {
-    extractor = pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2").catch((e) => {
-      extractor = null;
+    extractor = (async () => {
+      const { pipeline, env } = await import("@huggingface/transformers");
+      // Vercel's filesystem is read-only except /tmp. Only override it there,
+      // so local dev keeps using its normal cache folder.
+      if (process.env.VERCEL) env.cacheDir = "/tmp/hf-cache";
+      return pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
+    })().catch((e) => {
+      extractor = null; // allow a retry on the next request
       throw e;
     });
   }

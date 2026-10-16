@@ -1,6 +1,8 @@
 const SELECT = "book_id, title, author, genre, available_copies, total_copies";
 const MIN_SIMILARITY = 0.2; // lower (e.g. 0.15) to see more results
 const LIMIT = 48;
+const withTimeout = (p, ms) =>
+Promise.race([p, new Promise((resolve) => setTimeout(() => resolve(null), ms))]);
 const STOP = new Set([
   "about", "novel", "story", "stories", "book", "books", "with", "that", "this", "from", "into",
   "what", "when", "where", "which", "their", "there", "have", "looking", "read", "reading",
@@ -41,7 +43,7 @@ export async function searchBooks(supabase, term) {
     }
   })();
 
-  const [phrase, wordRows, sim] = await Promise.all([phraseQ, wordQ, semantic]);
+  const [phrase, wordRows, sim] = await Promise.all([phraseQ, wordQ, withTimeout(semantic, 8000)]);
 
   const map = new Map();
   const entry = (b) => {
@@ -64,9 +66,9 @@ export async function searchBooks(supabase, term) {
     .map((r) => ({ ...r, score: (r.phrase ? 1 : 0) + r.sim + 0.08 * Math.min(r.hits, 4) }))
     .sort((a, b) => b.score - a.score)
     .slice(0, LIMIT)
-    .map(({ score, sim: _s, hits: _h, phrase: isPhrase, description: _d, similarity: _x, ...b }) => ({
+    .map(({ score, sim: s, hits: _h, phrase: isPhrase, description: _d, similarity: _x, ...b }) => ({
       ...b,
-      via: isPhrase ? "keyword" : "meaning",
+      via: !isPhrase && s >= MIN_SIMILARITY ? "meaning" : "keyword",
     }));
 
   console.log(`[search] "${term}" took ${Date.now() - t0}ms (semantic ${sim ? "on" : "OFF"})`);
