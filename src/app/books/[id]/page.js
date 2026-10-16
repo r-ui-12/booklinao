@@ -28,6 +28,7 @@ export default async function BookDetailPage({ params }) {
   const available = book.available_copies > 0;
   const today = todayManila();
   const session = await getPatronSession();
+  const { data: similar } = await supabase.rpc("similar_books", { src: id, match_count: 4 });
 
   const [{ data: loans }, { count: waiting }] = await Promise.all([
     supabase
@@ -172,6 +173,29 @@ export default async function BookDetailPage({ params }) {
             )}
           </div>
         </div>
+        {similar?.length > 0 && (
+          <div style={{ gridColumn: "1 / -1" }}>
+            <h2 className="mb-3 text-lg font-bold text-black">Similar books</h2>
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              {similar.map((s) => (
+                <Link
+                  key={s.book_id}
+                  href={`/books/${s.book_id}`}
+                  className="rounded-2xl border border-gray-200 p-3 hover:shadow-md"
+                >
+                  <div
+                    className="mb-2 flex h-24 items-center justify-center rounded-xl p-2 text-center text-xs font-semibold text-white"
+                    style={{ background: coverColor(s.title) }}
+                  >
+                    {s.title}
+                  </div>
+                  <p className="text-sm font-semibold text-black">{s.title}</p>
+                  <p className="text-xs text-gray-500">{s.author}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
