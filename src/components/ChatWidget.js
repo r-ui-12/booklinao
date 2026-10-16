@@ -32,7 +32,10 @@ export default function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: t }),
+        body: JSON.stringify({
+          message: t,
+          history: messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
+        }),
       });
       const data = await res.json();
       setMessages((m) => [...m, { role: "bot", text: data.text, books: data.books ?? [] }]);
