@@ -1,4 +1,4 @@
-import { embedText } from "./embeddings.mjs";
+
 
 const SELECT = "book_id, title, author, genre, available_copies, total_copies";
 const MIN_SIMILARITY = 0.25; // lower it (e.g. 0.15) if searches return too little
@@ -19,6 +19,7 @@ export async function searchBooks(supabase, term) {
   let mode = "keyword";
 
   try {
+    const { embedText } = await import("./embeddings.mjs");
     const vec = await embedText(term);
     const { data: similar, error } = await supabase.rpc("match_books", {
       query_embedding: vec,

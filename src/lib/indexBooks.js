@@ -1,7 +1,7 @@
-import { embedText, bookText } from "./embeddings.mjs";
-
 export async function indexMissing(supabase, limit = 5) {
   try {
+    const { embedText, bookText } = await import("./embeddings.mjs");
+
     const { data } = await supabase
       .from("books")
       .select("book_id, title, author, genre, description, publisher")
