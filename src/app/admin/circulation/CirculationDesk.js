@@ -1,0 +1,152 @@
+"use client";
+
+import { useCallback, useState, useTransition } from "react";
+import Combobox from "./Combobox";
+import { checkoutBook, returnLoan } from "./actions";
+
+export default function CirculationDesk() {
+  const [patron, setPatron] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [book, setBook] = useState(null);
+  const [message, setMessage] = useState(null);
+  const [pending, startTransition] = useTransition();
+
+  const loadSummary = useCallback(async (id) => {
+    const res = await fetch(`/api/admin/search?type=summary&id=${id}`);
+    setSummary(res.ok ? await res.json() : null);
+  }, []);
+
+  const pickPatron = (p) => {
+    setPatron(p);
+    setBook(null);
+    setMessage(null);
+    setSummary(null);
+    if (p) loadSummary(p.id);
+  };
+
+  const run = (fn, after) =>
+    startTransition(async () => {
+      const res = await fn();
+      setMessage({ ok: res.ok, text: res.message });
+      await loadSummary(patron.id);
+      if (res.ok && after) after();
+    });
+
+  const checkoutSelected = () => run(() => checkoutBook(patron.id, book.id), () => setBook(null));
+  const checkoutHold = (h) => run(() => checkoutBook(patron.id, h.book_id));
+  const doReturn = (l) => {
+    if (!confirm(`Mark "${l.title}" as returned?`)) return;
+    run(() => returnLoan(l.loan_id));
+  };
+
+  return (
+    <section className="mb-8 rounded-2xl border border-gray-200 p-5">
+      <h2 className="mb-4 text-lg font-bold">Check out a book</h2>
+
+      <Combobox
+        label="1. Find the patron"
+        placeholder="Type a name, card number, or mobile number"
+        type="patron"
+        selected={patron}
+        onSelect={pickPatron}
+        onClear={() => pickPatron(null)}
+      />
+
+      {patron && !summary && <p className="mt-4 text-sm text-gray-500">Loading…</p>}
+
+      {patron && summary && (
+        <div className="mt-4 space-y-4 rounded-xl bg-gray-50 p-4 text-sm text-black">
+          <p>
+            <span className="font-semibold">{summary.patron.name}</span>{" "}
+            <span className="font-mono text-xs text-gray-500">{summary.patron.card}</span>
+            {" · "}{summary.patron.mobile}
+            {summary.patron.status !== "Active" && (
+              <span className="ml-2 font-semibold text-red-600">({summary.patron.status})</span>
+            )}
+          </p>
+
+          {summary.holds.length > 0 && (
+            <div>
+              <p className="mb-1 font-semibold text-green-700">Reserved and ready for pickup</p>
+              {summary.holds.map((h) => (
+                <div key={h.reservation_id} className="flex items-center justify-between gap-3 border-t border-gray-200 py-2">
+                  <span>
+                    {h.title}
+                    {h.accession && <span className="ml-1 text-xs text-gray-500">#{h.accession}</span>}
+                    <span className="block text-xs text-gray-500">Held until {h.holdUntil}</span>
+                  </span>
+                  <button
+                    onClick={() => checkoutHold(h)}
+                    disabled={pending}
+                    className="shrink-0 rounded-full bg-black px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                  >
+                    Check out
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div>
+            <p className="mb-1 font-semibold">Currently borrowed ({summary.loans.length})</p>
+            {summary.loans.length === 0 && <p className="text-gray-500">Nothing borrowed.</p>}
+            {summary.loans.map((l) => (
+              <div key={l.loan_id} className="flex items-center justify-between gap-3 border-t border-gray-200 py-2">
+                <span>
+                  {l.title}
+                  <span className={`block text-xs ${l.overdue ? "font-bold text-red-600" : "text-gray-500"}`}>
+                    Due {l.due_date}{l.overdue && " (overdue)"}
+                  </span>
+                </span>
+                <button
+                  onClick={() => doReturn(l)}
+                  disabled={pending}
+                  className="shrink-0 text-xs underline disabled:opacity-50"
+                >
+                  Mark returned
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {summary.waiting.length > 0 && (
+            <div>
+              <p className="mb-1 font-semibold">Waiting in line</p>
+              {summary.waiting.map((w) => (
+                <p key={w.reservation_id} className="border-t border-gray-200 py-2 text-gray-600">
+                  {w.title} <span className="text-xs">(number {w.position})</span>
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {patron && (
+        <div className="mt-5">
+          <Combobox
+            label="2. Find another book to check out"
+            placeholder="Type a title, author, accession number, or ISBN"
+            type="book"
+            selected={book}
+            onSelect={setBook}
+            onClear={() => setBook(null)}
+          />
+          <button
+            onClick={checkoutSelected}
+            disabled={!book || pending}
+            className="mt-3 rounded-full bg-black px-6 py-2 text-sm font-semibold text-white disabled:opacity-40"
+          >
+            {pending ? "Working…" : "Check out"}
+          </button>
+        </div>
+      )}
+
+      {message && (
+        <p className={`mt-4 text-sm font-semibold ${message.ok ? "text-green-600" : "text-red-600"}`}>
+          {message.text}
+        </p>
+      )}
+    </section>
+  );
+}

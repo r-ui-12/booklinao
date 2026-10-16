@@ -1,0 +1,133 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+const CHIPS = ["What are your hours?", "How do I get a library card?", "Find a book about friendship"];
+
+export default function ChatWidget() {
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [messages, setMessages] = useState([
+    {
+      role: "bot",
+      text: "Magandang araw! I can help you find a book or answer questions about the library.",
+      books: [],
+    },
+  ]);
+  const bodyRef = useRef(null);
+
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+  }, [messages, open, busy]);
+
+  async function send(text) {
+    const t = (text ?? input).trim();
+    if (!t || busy) return;
+    setInput("");
+    setMessages((m) => [...m, { role: "user", text: t, books: [] }]);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: t }),
+      });
+      const data = await res.json();
+      setMessages((m) => [...m, { role: "bot", text: data.text, books: data.books ?? [] }]);
+    } catch {
+      setMessages((m) => [...m, { role: "bot", text: "Sorry, I couldn't connect. Please try again.", books: [] }]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      {open && (
+        <div className="fixed bottom-[88px] right-4 z-50 flex max-h-[70vh] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white text-black shadow-2xl">
+          <div className="bg-black px-5 py-4 text-white">
+            <p className="text-sm font-bold">BookLinao Assistant</p>
+            <p className="text-xs text-gray-400">Bolinao Municipal Library</p>
+          </div>
+
+          <div ref={bodyRef} className="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-4">
+            {messages.map((m, i) => (
+              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+                <div
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                    m.role === "user" ? "bg-black text-white" : "border border-gray-200 bg-white"
+                  }`}
+                >
+                  <p className="whitespace-pre-line">{m.text}</p>
+                  {m.books?.length > 0 && (
+                    <div className="mt-2 space-y-2">
+                      {m.books.map((b) => (
+                        <Link
+                          key={b.id}
+                          href={`/books/${b.id}`}
+                          className="block rounded-xl border border-gray-200 px-3 py-2 hover:bg-gray-50"
+                        >
+                          <span className="block text-sm font-semibold">{b.title}</span>
+                          <span className="block text-xs text-gray-500">
+                            {b.author} · {b.available ? "Available" : "Checked out"}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+            {busy && <p className="text-xs text-gray-500">Thinking…</p>}
+          </div>
+
+          {messages.length <= 1 && (
+            <div className="flex flex-wrap gap-2 border-t border-gray-100 bg-white px-4 pt-3">
+              {CHIPS.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => send(c)}
+                  className="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-semibold hover:bg-gray-100"
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send();
+            }}
+            className="flex gap-2 bg-white p-3"
+          >
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about a book or the library…"
+              className="flex-1 rounded-full border border-gray-300 px-4 py-2 text-sm text-black focus:outline-none focus:ring-2 focus:ring-cyan-400"
+            />
+            <button
+              type="submit"
+              disabled={busy}
+              className="rounded-full bg-black px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              Send
+            </button>
+          </form>
+        </div>
+      )}
+
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-label={open ? "Close assistant" : "Open library assistant"}
+        className="fixed bottom-[26px] right-[76px] z-50 flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-black text-xl text-white shadow-lg hover:scale-105 sm:right-[84px]"
+      >
+        {open ? "✕" : "💬"}
+      </button>
+    </>
+  );
+}

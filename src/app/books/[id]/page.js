@@ -1,0 +1,178 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import PublicNav from "@/components/PublicNav";
+import CancelMyReservation from "@/components/CancelMyReservation";
+import ReserveButton from "./ReserveButton";
+import { supabaseServer } from "@/lib/supabaseServer";
+import { getPatronSession } from "@/lib/patronSession";
+import { coverColor, coverGlow } from "@/lib/cover";
+import { todayManila } from "@/lib/dates";
+import { expireStaleHolds, HOLD_DAYS } from "@/lib/reservations";
+
+export const dynamic = "force-dynamic";
+
+export default async function BookDetailPage({ params }) {
+  const { id } = await params;
+  const supabase = supabaseServer();
+
+  await expireStaleHolds(supabase);
+
+  const { data: book, error } = await supabase
+    .from("books")
+    .select("book_id, isbn, title, author, publisher, publication_year, genre, description, accession_number, total_copies, available_copies")
+    .eq("book_id", id)
+    .maybeSingle();
+
+  if (error || !book) notFound();
+
+  const available = book.available_copies > 0;
+  const today = todayManila();
+  const session = await getPatronSession();
+
+  const [{ data: loans }, { count: waiting }] = await Promise.all([
+    supabase
+      .from("loans")
+      .select("due_date")
+      .eq("book_id", id)
+      .is("return_date", null)
+      .order("due_date", { ascending: true }),
+    supabase
+      .from("reservations")
+      .select("reservation_id", { count: "exact", head: true })
+      .eq("book_id", id)
+      .eq("status", "Waiting"),
+  ]);
+
+  let myReservation = null;
+  let haveItBorrowed = false;
+  if (session) {
+    const [{ data: r }, { data: l }] = await Promise.all([
+      supabase
+        .from("reservations")
+        .select("reservation_id, status, queue_position")
+        .eq("patron_id", session.patronId)
+        .eq("book_id", id)
+        .in("status", ["Waiting", "Ready"])
+        .limit(1),
+      supabase
+        .from("loans")
+        .select("loan_id")
+        .eq("patron_id", session.patronId)
+        .eq("book_id", id)
+        .is("return_date", null)
+        .limit(1),
+    ]);
+    myReservation = r?.[0] ?? null;
+    haveItBorrowed = !!l?.length;
+  }
+
+  const dueDates = (loans ?? []).map((l) => l.due_date);
+  const queueLength = waiting ?? 0;
+  const notes = [];
+
+  if (!available) {
+    const next = dueDates[0];
+    if (!next) {
+      notes.push("All copies are reserved or out. Please ask the librarian about timing.");
+    } else if (next >= today) {
+      notes.push(`Next copy expected back by ${next}.`);
+    } else {
+      notes.push("The next copy is overdue, so its return date isn't certain. Please ask the librarian.");
+    }
+
+    if (queueLength > 0) {
+      notes.push(`${queueLength} ${queueLength === 1 ? "person is" : "people are"} waiting in line.`);
+    }
+
+    const yours = dueDates[queueLength];
+    if (!myReservation && yours && yours >= today) {
+      notes.push(`If you reserve now, a copy should be ready around ${yours} (an estimate, not a guarantee).`);
+    }
+  } else {
+    notes.push(`Reserve it and a copy is held for you for ${HOLD_DAYS} days.`);
+  }
+
+  const details = [
+    ["Genre", book.genre],
+    ["Publisher", book.publisher],
+    ["Year", book.publication_year],
+    ["ISBN", book.isbn],
+    ["Accession #", book.accession_number],
+  ].filter(([, v]) => v);
+
+  return (
+    <div className="bl-page">
+      <PublicNav />
+      <main className="bl-detail">
+        <div style={{ gridColumn: "1 / -1" }}>
+          <Link href="/catalog" className="bl-back">← Back to catalog</Link>
+        </div>
+
+        <div
+          className="bl-detail-cover"
+          style={{ background: coverColor(book.title), boxShadow: `0 0 30px ${coverGlow(book.title)}` }}
+        >
+          {book.title}
+        </div>
+
+        <div>
+          <h1>{book.title}</h1>
+          <p className="bl-by">by {book.author}</p>
+
+          <div className="bl-avail">
+            <span className={"bl-pill" + (available ? "" : " bl-pill-out")}>
+              {available ? "Available" : "Checked out"}
+            </span>
+            <p>
+              {book.available_copies} of {book.total_copies} cop{book.total_copies === 1 ? "y" : "ies"} on the shelf
+            </p>
+            {notes.map((n) => (
+              <p key={n} className="bl-note">{n}</p>
+            ))}
+          </div>
+
+          {book.description && <p className="bl-desc">{book.description}</p>}
+
+          <dl className="bl-facts">
+            {details.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-6 rounded-lg border border-gray-300 p-4">
+            {!session && (
+              <p className="text-sm text-gray-700">
+                <Link href="/signin" className="font-semibold underline">Sign in</Link> with your library card to reserve this book.
+              </p>
+            )}
+
+            {session && haveItBorrowed && (
+              <p className="text-sm font-semibold text-gray-700">You currently have this book borrowed.</p>
+            )}
+
+            {session && !haveItBorrowed && myReservation && (
+              <div>
+                <p className="mb-2 text-sm font-semibold text-green-700">
+                  {myReservation.status === "Ready"
+                    ? `A copy is being held for you. Pick it up at the library within ${HOLD_DAYS} days with your ID.`
+                    : `You're in line: number ${myReservation.queue_position}.`}
+                </p>
+                <CancelMyReservation reservationId={myReservation.reservation_id} title={book.title} />
+              </div>
+            )}
+
+            {session && !haveItBorrowed && !myReservation && (
+              <div>
+                <p className="text-sm text-gray-700">Reserve this book and pick it up at the library with your ID.</p>
+                <ReserveButton bookId={book.book_id} available={available} />
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
