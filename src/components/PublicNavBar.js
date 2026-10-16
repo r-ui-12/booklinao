@@ -6,6 +6,7 @@ import Logo from "./Logo";
 
 export default function PublicNavBar({ patronName }) {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -26,15 +27,27 @@ export default function PublicNavBar({ patronName }) {
     transition: "opacity .25s ease",
   };
 
+  const close = () => setMenuOpen(false);
+
   return (
     <div className={"bl-nav" + (scrolled ? " bl-scrolled" : "")}>
       <div style={glass} aria-hidden="true" />
 
-      <nav className="bl-links">
-        <Link href="/">Home</Link>
-        <Link href="/catalog">Search Catalog</Link>
-        <Link href="/login">Staff</Link>
-      </nav>
+      <div className="bl-left">
+        <nav className="bl-links">
+          <Link href="/">Home</Link>
+          <Link href="/catalog">Search Catalog</Link>
+          <Link href="/login">Staff</Link>
+        </nav>
+        <button
+          className="bl-burger"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? "✕" : "☰"}
+        </button>
+      </div>
 
       <div className="bl-brand">
         <Logo />
@@ -52,6 +65,14 @@ export default function PublicNavBar({ patronName }) {
           <Link href="/signin" className="bl-cta">Sign in</Link>
         )}
       </div>
+
+      {menuOpen && (
+        <div className="bl-mobile-menu">
+          <Link href="/" onClick={close}>Home</Link>
+          <Link href="/catalog" onClick={close}>Search Catalog</Link>
+          <Link href="/login" onClick={close}>Staff</Link>
+        </div>
+      )}
     </div>
   );
 }
