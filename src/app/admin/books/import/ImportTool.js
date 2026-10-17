@@ -170,7 +170,16 @@ export default function ImportTool() {
     <div className="space-y-6">
       <div className="rounded-2xl border border-gray-200 p-4">
         <label className="mb-2 block text-sm font-semibold">1. Upload a photo or scan of the page (JPG or PNG)</label>
-        <input type="file" accept="image/*" onChange={onFile} disabled={busy} className="text-sm" />
+          <div className="flex flex-wrap gap-2">
+          <label className="cursor-pointer rounded-full bg-black px-4 py-2 text-sm font-semibold text-white">
+            📷 Take photo
+            <input type="file" accept="image/*" capture="environment" onChange={onFile} disabled={busy} className="hidden" />
+          </label>
+          <label className="cursor-pointer rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold">
+            Choose file
+            <input type="file" accept="image/*" onChange={onFile} disabled={busy} className="hidden" />
+          </label>
+        </div>
         {status && <p className="mt-2 text-sm text-gray-600">{status}</p>}
         {preview && <img src={preview} alt="Prepared page" className="mt-3 max-h-64 rounded-xl border" />}
       </div>
