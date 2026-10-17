@@ -18,6 +18,7 @@
              <Link href="/admin/reservations" className="underline">Reservations</Link>
              <Link href="/admin/sms" className="underline">SMS log</Link>
              <Link href="/admin/analytics" className="underline">Analytics</Link>
+             <Link href="/admin/books/import" className="underline">Import</Link>
            </nav>
            <form action={logout}>
              <button className="underline">Sign out</button>
