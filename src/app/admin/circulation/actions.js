@@ -5,7 +5,7 @@ import { supabaseServer } from "@/lib/supabaseServer";
 import { getSession } from "@/lib/session";
 import { todayManila, addDays } from "@/lib/dates";
 import { changeCopies } from "@/lib/copies";
-import { releaseCopy } from "@/lib/reservations";
+import { releaseCopy, nowStamp } from "@/lib/reservations";
 
 const LOAN_DAYS = 14;
 const MAX_ACTIVE_LOANS = 3;
@@ -90,6 +90,7 @@ export async function checkoutBook(patronId, bookId) {
     borrow_date: today,
     due_date: due,
     status: "Borrowed",
+    borrowed_at: nowStamp(),
   });
 
   if (error) {

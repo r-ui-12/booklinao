@@ -25,6 +25,9 @@ export default async function CatalogPage({ searchParams }) {
     books = res.items;
     count = books.length;
     mode = res.mode;
+    if (books.length === 0 && term.length >= 3) {
+      await supabase.from("search_log").insert({ query: term.slice(0, 100), results: 0 });
+    }
   } else {
     const from = (page - 1) * PAGE_SIZE;
     const { data, count: c, error: e } = await supabase
