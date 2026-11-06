@@ -1,67 +1,57 @@
 import Link from "next/link";
-import PublicNav from "@/components/PublicNav";
 import StarField from "@/components/StarField";
-import FloatingBooks from "@/components/FloatingBooks";
-import EarthSection from "@/components/EarthSection";
-import { supabaseServer } from "@/lib/supabaseServer";
+import { LIBRARY } from "@/lib/library";
 
-export const dynamic = "force-dynamic";
+const QUOTE = "Education is the most powerful weapon which you can use to change the world.";
+const AUTHOR = "Nelson Mandela";
 
-export default async function HomePage() {
-  const supabase = supabaseServer();
+export const metadata = { title: "Welcome — BookLinao" };
 
-  const [{ data: pool }, { count: total }, { count: available }] = await Promise.all([
-    supabase.from("books").select("book_id, title").order("date_added", { ascending: false }).limit(30),
-    supabase.from("books").select("book_id", { count: "exact", head: true }),
-    supabase.from("books").select("book_id", { count: "exact", head: true }).gt("available_copies", 0),
-  ]);
-
-  const floating = [...(pool ?? [])].sort(() => Math.random() - 0.5).slice(0, 6);
-
+export default function Greeting() {
   return (
-    <div style={{ background: "#000", color: "#111", minHeight: "100vh" }}>
-      <PublicNav />
+    <main className="bl-greet">
+      <div className="bl-greet-bg" />
+      <StarField count={140} />
+      <div className="bl-greet-vignette" />
 
-      <div className="bl-hero-wrap">
-        <StarField />
-        <div className="bl-hero">
-          <div>
-            <div className="bl-eyebrow">
-              <span className="bl-eyebrow-dot" />
-              Bolinao Municipal Library · Official Catalog
-            </div>
-            <h1>Find the right book, even when you don&apos;t know its name.</h1>
-            <p className="bl-lead">
-              Search the library&apos;s catalog from anywhere, then visit us to borrow with your library card.
-            </p>
-
-            <form action="/catalog" className="bl-search">
-              <input name="q" placeholder="Search by title, author, genre, or ISBN" />
-              <button type="submit">Search</button>
-            </form>
-
-            <div className="bl-actions">
-              <Link href="/catalog" className="bl-btn bl-btn-primary">📚 Browse the Catalog</Link>
-              <Link href="/signin" className="bl-btn">🪪 Sign in</Link>
-            </div>
-
-            <div className="bl-stats">
-              <div className="bl-stat">
-                <span className="bl-stat-num">{total ?? 0}</span>
-                <span className="bl-stat-lbl">Titles</span>
-              </div>
-              <div className="bl-stat">
-                <span className="bl-stat-num">{available ?? 0}</span>
-                <span className="bl-stat-lbl">Available</span>
-              </div>
-            </div>
-          </div>
-
-          <FloatingBooks books={floating} />
+      <div className="bl-greet-inner">
+        <div className="bl-greet-brand">
+          <span className="bl-logo-mark">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
+          </span>
+          <span>Book<b>Linao</b></span>
         </div>
-      </div>
 
-      <EarthSection />
-    </div>
+        <p className="bl-greet-tag">
+          {LIBRARY.name}
+          <span>ᜊᜓᜃ᜔ᜎᜒᜈᜏ᜔</span>
+        </p>
+
+        <h1 className="bl-greet-quote">“{QUOTE}”</h1>
+        <p className="bl-greet-author">{AUTHOR}</p>
+
+        <p className="bl-greet-intro">
+          Welcome to <strong>BookLinao</strong>, the digital home of the {LIBRARY.name}. Search the shelves by meaning,
+          reserve a book with one click, and know when it is ready for you.
+        </p>
+
+        <p className="bl-greet-ask">How would you like to enter?</p>
+        <div className="bl-greet-choices">
+          <Link href="/signin" className="bl-greet-card">
+            <strong>I&apos;m a patron</strong>
+            <span>Sign in with your library card to reserve books and see your loans.</span>
+          </Link>
+          <Link href="/login" className="bl-greet-card">
+            <strong>I&apos;m library staff</strong>
+            <span>Open the staff console for circulation, catalog, and reports.</span>
+          </Link>
+        </div>
+
+        <Link href="/home" className="bl-greet-browse">or just browse the catalog →</Link>
+      </div>
+    </main>
   );
 }

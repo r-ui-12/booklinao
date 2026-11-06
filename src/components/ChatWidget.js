@@ -47,7 +47,7 @@ export default function ChatWidget() {
   }
 
   return (
-    <>
+    <div className="bl-chat">
       {open && (
         <div className="fixed bottom-[88px] right-4 z-50 flex max-h-[70vh] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white text-black shadow-2xl">
           <div className="bg-black px-5 py-4 text-white">
@@ -131,6 +131,6 @@ export default function ChatWidget() {
       >
         {open ? "✕" : "💬"}
       </button>
-    </>
+    </div>
   );
 }

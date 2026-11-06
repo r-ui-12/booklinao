@@ -1,78 +1,149 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
+import { SoundFX } from "@/lib/sound";
+import { LIBRARY } from "@/lib/library";
+
+const ICONS = {
+  home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
+  catalog: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  visit: '<path d="M12 22s7-7.6 7-13a7 7 0 0 0-14 0c0 5.4 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/>',
+  staff: '<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  back: '<path d="m15 18-6-6 6-6"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  soundOn: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
+  soundOff: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
+  moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+};
+
+function Icon({ name }) {
+  return (
+    <svg
+      viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: ICONS[name] }}
+    />
+  );
+}
+
+const LINKS = [
+  ["/home", "Home", "home"],
+  ["/catalog", "Catalog", "catalog"],
+  ["/visit", "Visit the library", "visit"],
+  ["/login", "Staff sign-in", "staff"],
+];
 
 export default function PublicNavBar({ patronName }) {
+  const pathname = usePathname() ?? "/";
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState("light");
+  const [muted, setMuted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
+    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    setMuted(SoundFX.isMuted());
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  function flipTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("bl-theme", next);
+    } catch {}
+    setTheme(next);
+  }
+  function flipSound() {
+    const next = !muted;
+    SoundFX.setMuted(next);
+    setMuted(next);
+  }
+  function goBack() {
+    if (window.history.length > 1) router.back();
+    else router.push("/");
+  }
+  function toggleChat() {
+    document.querySelector('button[aria-label$="assistant"]')?.click();
+    setOpen(false);
+  }
+
+  const isActive = (href) =>
+    href === "/home"
+      ? pathname === "/home"
+      : href === "/catalog"
+      ? pathname.startsWith("/catalog") || pathname.startsWith("/books")
+      : pathname.startsWith(href);
+
+  // Blur is inline on purpose: the CSS build step drops backdrop-filter.
   const glass = {
-    position: "absolute",
-    inset: 0,
-    zIndex: -1,
-    pointerEvents: "none",
-    background: "rgba(0,0,0,0.34)",
-    backdropFilter: "blur(30px) saturate(230%)",
-    WebkitBackdropFilter: "blur(30px) saturate(230%)",
-    opacity: scrolled ? 1 : 0,
-    transition: "opacity .25s ease",
+    background: "var(--nav-glass)",
+    backdropFilter: "blur(18px) saturate(170%)",
+    WebkitBackdropFilter: "blur(18px) saturate(170%)",
+    boxShadow: scrolled ? "var(--shadow-sm)" : "none",
   };
 
-  const close = () => setMenuOpen(false);
-
   return (
-    <div className={"bl-nav" + (scrolled ? " bl-scrolled" : "")}>
-      <div style={glass} aria-hidden="true" />
+    <>
+      {open && <div className="bl-scrim" onClick={() => setOpen(false)} />}
 
-      <div className="bl-left">
-        <nav className="bl-links">
-          <Link href="/">Home</Link>
-          <Link href="/catalog">Search Catalog</Link>
-          <Link href="/login">Staff</Link>
-        </nav>
-        <button
-          className="bl-burger"
-          onClick={() => setMenuOpen((o) => !o)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? "✕" : "☰"}
-        </button>
-      </div>
-
-      <div className="bl-brand">
+      <aside className={"bl-pside" + (open ? " open" : "")}>
         <Logo />
-        <span className="bl-badge"><span className="bl-badge-dot" />Bolinao Municipal Library</span>
-        <div className="bl-baybayin-block">
-          <span className="bl-baybayin">ᜊᜓᜃ᜔ᜎᜒᜈᜏ᜔</span>
-          <span className="bl-syllables">BU-K-LI-NA-O</span>
+        <nav className="bl-side-nav">
+          <div>
+            <p className="bl-side-group">Menu</p>
+            {LINKS.map(([href, label, icon]) => (
+              <Link key={href} href={href} onClick={() => setOpen(false)} className={isActive(href) ? "active" : ""}>
+                <Icon name={icon} />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+        <div className="bl-pside-tools">
+          <p className="bl-side-group">Tools</p>
+          <button className="bl-tool" onClick={goBack}><Icon name="back" />Go back</button>
+          <button className="bl-tool" onClick={toggleChat}><Icon name="chat" />Ask the assistant</button>
+          <button className="bl-tool" onClick={flipSound}>
+            <Icon name={muted ? "soundOff" : "soundOn"} />
+            {muted ? "Sound off" : "Sound on"}
+          </button>
+          <button className="bl-tool" onClick={flipTheme}>
+            <Icon name={theme === "dark" ? "sun" : "moon"} />
+            {theme === "dark" ? "Light mode" : "Dark mode"}
+          </button>
         </div>
-      </div>
+      </aside>
 
-      <div className="bl-nav-right">
+      <header className="bl-ptop" style={glass}>
+        <div className="bl-ptop-left">
+          <button className="bl-icon-btn bl-pburger" onClick={() => setOpen(true)} aria-label="Open menu">☰</button>
+          {pathname === "/home" ? (
+            <span className="bl-ptop-label">{LIBRARY.name}</span>
+          ) : (
+            <form action="/catalog" className="bl-ptop-search">
+              <input name="q" placeholder="Search books by title, author, or topic" />
+              <button type="submit">Search</button>
+            </form>
+          )}
+        </div>
         {patronName ? (
-          <Link href="/account" className="bl-cta">My Account</Link>
+          <Link href="/account" className="bl-userchip">
+            <span className="bl-avatar">{patronName.trim().charAt(0).toUpperCase()}</span>
+            {patronName.split(" ")[0]}
+          </Link>
         ) : (
           <Link href="/signin" className="bl-cta">Sign in</Link>
         )}
-      </div>
-
-      {menuOpen && (
-        <div className="bl-mobile-menu">
-          <Link href="/" onClick={close}>Home</Link>
-          <Link href="/catalog" onClick={close}>Search Catalog</Link>
-          <Link href="/login" onClick={close}>Staff</Link>
-        </div>
-      )}
-    </div>
+      </header>
+    </>
   );
 }

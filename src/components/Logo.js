@@ -1,40 +1,18 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 
-export default function Logo() {
-  const eye1 = useRef(null);
-  const eye2 = useRef(null);
-  const pupil1 = useRef(null);
-  const pupil2 = useRef(null);
-
-  useEffect(() => {
-    const pairs = [[eye1, pupil1], [eye2, pupil2]];
-    const onMove = (e) => {
-      pairs.forEach(([eyeRef, pupilRef]) => {
-        if (!eyeRef.current || !pupilRef.current) return;
-        const r = eyeRef.current.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
-        const dist = Math.min(3.5, Math.hypot(dx, dy) / 20);
-        const a = Math.atan2(dy, dx);
-        pupilRef.current.style.transform =
-          `translate(calc(-50% + ${Math.cos(a) * dist}px), calc(-50% + ${Math.sin(a) * dist}px))`;
-      });
-    };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
-  }, []);
-
+export default function Logo({ href = "/", sub = "Bolinao Municipal Library" }) {
   return (
-    <Link href="/" className="bl-logo">
-      <span>B</span>
-      <span className="bl-eyes">
-        <span className="bl-eye" ref={eye1}><span className="bl-pupil" ref={pupil1} /></span>
-        <span className="bl-eye bl-monocle" ref={eye2}><span className="bl-pupil" ref={pupil2} /></span>
+    <Link href={href} className="bl-logo" aria-label="BookLinao home">
+      <span className="bl-logo-mark">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </svg>
       </span>
-      <span>K Linao</span>
+      <span className="bl-logo-text">
+        <span className="bl-logo-name">Book<b>Linao</b></span>
+        {sub && <span className="bl-logo-sub">{sub}</span>}
+      </span>
     </Link>
   );
 }

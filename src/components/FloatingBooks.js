@@ -5,12 +5,12 @@ import { useRef, useState } from "react";
 import { coverColor, coverGlow } from "@/lib/cover";
 
 const POSITIONS = [
-  { top: "4%",  left: "20%", rot: -8,  depth: 1.3, w: 100, h: 135 },
-  { top: "2%",  left: "58%", rot: 6,   depth: 0.8, w: 84,  h: 114 },
-  { top: "36%", left: "4%",  rot: 9,   depth: 1.1, w: 90,  h: 122 },
-  { top: "40%", left: "62%", rot: -6,  depth: 1.6, w: 108, h: 146 },
-  { top: "70%", left: "28%", rot: 5,   depth: 0.7, w: 76,  h: 104 },
-  { top: "68%", left: "72%", rot: -11, depth: 1.2, w: 94,  h: 128 },
+  { top: "4%",  left: "4%",  rot: -3, depth: 0.9, w: 118, h: 160 },
+  { top: "8%",  left: "37%", rot: 2,  depth: 1.4, w: 118, h: 160 },
+  { top: "3%",  left: "70%", rot: -2, depth: 0.7, w: 118, h: 160 },
+  { top: "54%", left: "8%",  rot: 3,  depth: 1.2, w: 118, h: 160 },
+  { top: "58%", left: "40%", rot: -3, depth: 0.8, w: 118, h: 160 },
+  { top: "53%", left: "72%", rot: 2,  depth: 1.5, w: 118, h: 160 },
 ];
 
 export default function FloatingBooks({ books }) {
