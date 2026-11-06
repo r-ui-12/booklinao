@@ -36,7 +36,7 @@ export default function SignInForm() {
       </form>
 
       <p className="mt-5 text-xs text-gray-500">
-        Forgot your password? Ask the librarian to reset it at the front desk.
+          <a href="/forgot-password" className="font-semibold underline">Forgot your password?</a> Or ask the librarian to reset it at the front desk.
       </p>
     </div>
   );
