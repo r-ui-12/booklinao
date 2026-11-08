@@ -35,9 +35,21 @@ export default function SignInForm() {
         </button>
       </form>
 
+      {/* Single, non-repeated Forgot Password footer */}
       <p className="mt-5 text-xs text-gray-500">
           <a href="/forgot-password" className="font-semibold underline">Forgot your password?</a> Or ask the librarian to reset it at the front desk.
       </p>
+
+      {/* Correctly points to the registration page */}
+      <div className="mt-6 border-t border-gray-100 pt-4 text-center">
+        <p className="text-xs text-gray-600 mb-2">New to the library and need an account?</p>
+        <a
+          href="/register" 
+          className="inline-block w-full rounded-full border border-black py-2 text-center text-xs font-semibold text-black hover:bg-gray-50 transition-colors"
+        >
+          Get a Library Card
+        </a>
+      </div>
     </div>
   );
 }

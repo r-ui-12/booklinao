@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import PublicNav from "@/components/PublicNav";
-import LibraryGuide from "@/components/LibraryGuide";
 import SignInForm from "./SignInForm";
 import { getPatronSession } from "@/lib/patronSession";
 
@@ -12,9 +11,8 @@ export default async function SignInPage() {
   return (
     <div className="bl-page">
       <PublicNav />
-      <main className="mx-auto grid max-w-5xl items-start gap-8 px-6 py-12 md:grid-cols-[380px_1fr]">
+      <main className="mx-auto max-w-md px-6 py-12">
         <SignInForm />
-        <LibraryGuide />
       </main>
     </div>
   );
