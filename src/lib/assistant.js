@@ -31,7 +31,7 @@ function systemPrompt(context) {
     `Hours: ${LIBRARY.hours.map((h) => `${h.day} ${h.time}`).join("; ")}.`,
     real(LIBRARY.phone) ? `Phone: ${LIBRARY.phone}.` : "",
     real(LIBRARY.email) ? `Email: ${LIBRARY.email}.` : "",
-    "Library cards are issued in person at the front desk with a valid ID; staff give a card number and a temporary password.",
+    "Anyone can register online (Get a library card) and confirm their email. Before borrowing for the first time they must show their original valid ID at the front desk so the librarian can verify it.",
     "Loans last 14 days; maximum 3 books at a time; overdue books must be returned before borrowing again.",
     `Patrons sign in on the website and press Reserve on a book page (or Join the waiting list if every copy is out). They can hold up to 3 reservations, and a held copy is kept ${HOLD_DAYS} days. Pick-up and checkout happen at the library desk.`,
     "Forgotten passwords are reset by staff at the front desk.",

@@ -11,6 +11,7 @@ const ICONS = {
   home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
   catalog: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   visit: '<path d="M12 22s7-7.6 7-13a7 7 0 0 0-14 0c0 5.4 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/>',
   staff: '<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   back: '<path d="m15 18-6-6 6-6"/>',
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
@@ -18,6 +19,7 @@ const ICONS = {
   soundOff: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
   moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 };
 
 function Icon({ name }) {
@@ -34,6 +36,7 @@ const LINKS = [
   ["/home", "Home", "home"],
   ["/catalog", "Catalog", "catalog"],
   ["/visit", "Visit the library", "visit"],
+  ["/register", "Get a library card", "users"],
   ["/login", "Staff sign-in", "staff"],
 ];
 
@@ -44,6 +47,9 @@ export default function PublicNavBar({ patronName }) {
   const [theme, setTheme] = useState("light");
   const [muted, setMuted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const links = patronName
+      ? LINKS.map((l) => (l[0] === "/register" ? ["/account/card", "My library card", "card"] : l))
+      : LINKS;
 
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
@@ -100,7 +106,7 @@ export default function PublicNavBar({ patronName }) {
         <nav className="bl-side-nav">
           <div>
             <p className="bl-side-group">Menu</p>
-            {LINKS.map(([href, label, icon]) => (
+            {links.map(([href, label, icon]) => (
               <Link key={href} href={href} onClick={() => setOpen(false)} className={isActive(href) ? "active" : ""}>
                 <Icon name={icon} />
                 {label}

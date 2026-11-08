@@ -24,11 +24,14 @@ export async function checkoutBook(patronId, bookId) {
 
   const { data: patron } = await supabase
     .from("patrons")
-    .select("patron_id, full_name, status")
+    .select("patron_id, full_name, status, id_verified_in_person")
     .eq("patron_id", patronId)
     .maybeSingle();
   if (!patron) {
     return { ok: false, message: "That patron was not found." };
+  }
+  if (patron.id_verified_in_person === false) {
+    return { ok: false, message: `${patron.full_name} registered online. Check their original ID at the desk, then press "Confirm ID checked" before checking out.` };
   }
   if (patron.status !== "Active") {
     return { ok: false, message: `This library card is not active (status: ${patron.status}).` };
@@ -145,4 +148,25 @@ export async function returnLoan(loanId, prevState, formData) {
     ok: true,
     message: result === "held" ? "Returned. The copy is now held for the next person in line." : "Returned.",
   };
+}
+
+export async function idStatus(patronId) {
+  const session = await getSession();
+  if (!session) return null;
+  const { data } = await supabaseServer()
+    .from("patrons")
+    .select("id_verified_in_person")
+    .eq("patron_id", patronId)
+    .maybeSingle();
+  return data ? data.id_verified_in_person !== false : null;
+}
+
+export async function confirmIdChecked(patronId) {
+  const session = await getSession();
+  if (!session) return { ok: false, message: "Please sign in again." };
+  const { error } = await supabaseServer()
+    .from("patrons")
+    .update({ id_verified_in_person: true })
+    .eq("patron_id", patronId);
+  return error ? { ok: false, message: error.message } : { ok: true };
 }

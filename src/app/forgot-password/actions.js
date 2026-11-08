@@ -22,7 +22,7 @@ export async function requestReset(prevState, formData) {
     .eq("digital_card_number", card)
     .maybeSingle();
 
-  if (p && p.status === "Active" && p.email && p.email.trim().toLowerCase() === email) {
+  if (p && (p.status === "Active" || p.status === "Unconfirmed") && p.email && p.email.trim().toLowerCase() === email) {
     const since = new Date(Date.now() - 3600000).toISOString().slice(0, 19);
     const { count } = await supabase
       .from("password_resets")

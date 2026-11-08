@@ -1,22 +1,10 @@
 import { LIBRARY } from "@/lib/library";
 
 const STEPS = [
-  {
-    title: "Visit the library",
-    text: "Go to the front desk during opening hours and bring a valid ID, such as a PhilSys ID, driver's license, school ID, or barangay ID.",
-  },
-  {
-    title: "Staff register you",
-    text: "The librarian checks your ID and creates your account. You'll receive your library card number and a temporary password.",
-  },
-  {
-    title: "Sign in here",
-    text: "Come back to this page, enter your card number and temporary password, then choose your own password.",
-  },
-  {
-    title: "Reserve and pick up",
-    text: "Reserve books online with one click. When a book is ready, pick it up at the desk and the librarian checks it out to you.",
-  },
+  { title: "Register online", text: "Fill in the short form on this site and confirm your email." },
+  { title: "Set your password", text: "Open the link we email you to choose a password and activate your card." },
+  { title: "Reserve books", text: "Reserve with one click. Until your ID is checked, you can hold one book." },
+  { title: "First pickup", text: "Bring your original valid ID. The librarian verifies it, and then you can borrow normally." },
 ];
 
 export default function LibraryGuide() {

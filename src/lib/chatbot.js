@@ -79,7 +79,7 @@ async function respond(intent, supabase, session) {
 
     case "card":
       return reply(
-        "Library cards are issued in person. Bring a valid ID to the front desk, staff will register you and give you a card number and a temporary password. Then sign in on this site, choose your own password, and you can reserve books online."
+        "Register online at Get a library card and confirm your email. You can reserve one book right away. At your first pickup, bring a valid ID so the librarian can verify it. Then you can borrow normally."
       );
 
     case "borrow_rules":

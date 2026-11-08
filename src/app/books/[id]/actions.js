@@ -18,7 +18,7 @@ export async function reserveBook(bookId, prevState, formData) {
 
   const { data: patron } = await supabase
     .from("patrons")
-    .select("patron_id, status")
+    .select("patron_id, status, id_verified_in_person")
     .eq("patron_id", session.patronId)
     .maybeSingle();
   if (!patron || patron.status !== "Active") {
@@ -53,9 +53,17 @@ export async function reserveBook(bookId, prevState, formData) {
   if (mine?.some((r) => r.book_id === book.book_id)) {
     return { ok: false, message: "You already have a reservation for this book." };
   }
-  if ((mine?.length ?? 0) >= MAX_ACTIVE_RESERVATIONS) {
-    return { ok: false, message: `You can have at most ${MAX_ACTIVE_RESERVATIONS} active reservations.` };
-  }
+
+  const limit = patron.id_verified_in_person === false ? 1 : MAX_ACTIVE_RESERVATIONS;
+  if ((mine?.length ?? 0) >= limit) {
+      return {
+        ok: false,
+        message:
+          limit === 1
+            ? "You can reserve one book until the librarian checks your ID at your first pickup."
+            : `You can have at most ${MAX_ACTIVE_RESERVATIONS} active reservations.`,
+      };
+    }
 
   const { count: waiting } = await supabase
     .from("reservations")

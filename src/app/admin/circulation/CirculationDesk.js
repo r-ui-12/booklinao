@@ -2,11 +2,12 @@
 
 import { useCallback, useState, useTransition } from "react";
 import Combobox from "./Combobox";
-import { checkoutBook, returnLoan } from "./actions";
+import { checkoutBook, returnLoan, idStatus, confirmIdChecked } from "./actions"; 
 
 export default function CirculationDesk() {
   const [patron, setPatron] = useState(null);
   const [summary, setSummary] = useState(null);
+  const [idOk, setIdOk] = useState(true);
   const [book, setBook] = useState(null);
   const [message, setMessage] = useState(null);
   const [pending, startTransition] = useTransition();
@@ -21,7 +22,11 @@ export default function CirculationDesk() {
     setBook(null);
     setMessage(null);
     setSummary(null);
-    if (p) loadSummary(p.id);
+    setIdOk(true);
+    if (p) {
+      loadSummary(p.id);
+      idStatus(p.id).then((ok) => setIdOk(ok !== false));
+    }
   };
 
   const run = (fn, after) =>
@@ -56,6 +61,21 @@ export default function CirculationDesk() {
 
       {patron && summary && (
         <div className="mt-4 space-y-4 rounded-xl bg-gray-50 p-4 text-sm text-black">
+            {!idOk && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-900">
+              <p className="font-semibold">Registered online: ID not yet checked in person.</p>
+              <p className="text-xs">Compare their original ID with the details above, then confirm.</p>
+              <button
+                onClick={async () => {
+                  await confirmIdChecked(patron.id);
+                  setIdOk(true);
+                }}
+                className="mt-2 rounded-full bg-black px-4 py-1.5 text-xs font-semibold text-white"
+              >
+                Confirm ID checked
+              </button>
+            </div>
+          )}
           <p>
             <span className="font-semibold">{summary.patron.name}</span>{" "}
             <span className="font-mono text-xs text-gray-500">{summary.patron.card}</span>

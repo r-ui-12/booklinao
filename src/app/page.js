@@ -10,7 +10,9 @@ export const metadata = { title: "Welcome — BookLinao" };
 export default function Greeting() {
   return (
     <main className="bl-greet">
-      <div className="bl-greet-bg" />
+      <div className="bl-neb bl-neb-1" />
+      <div className="bl-neb bl-neb-2" />
+      <div className="bl-neb bl-neb-3" />
       <StarField count={140} />
       <div className="bl-greet-vignette" />
 

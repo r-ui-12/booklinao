@@ -32,6 +32,7 @@ export async function resetPassword(token, prevState, formData) {
     .eq("patron_id", row.patron_id);
   if (error) return { ok: false, message: `Could not save: ${error.message}` };
 
+  await supabase.from("patrons").update({ status: "Active" }).eq("patron_id", row.patron_id).eq("status", "Unconfirmed");
   await supabase.from("password_resets").update({ used: true }).eq("patron_id", row.patron_id).eq("used", false);
   return { ok: true, message: "Your password was updated." };
 }

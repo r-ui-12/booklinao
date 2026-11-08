@@ -50,9 +50,18 @@ export default function ChatWidget() {
     <div className="bl-chat">
       {open && (
         <div className="fixed bottom-[88px] right-4 z-50 flex max-h-[70vh] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white text-black shadow-2xl">
-          <div className="bg-black px-5 py-4 text-white">
-            <p className="text-sm font-bold">BookLinao Assistant</p>
-            <p className="text-xs text-gray-400">Bolinao Municipal Library</p>
+          <div className="flex items-center justify-between bg-black px-5 py-4 text-white">
+            <div>
+              <p className="text-sm font-bold">BookLinao Assistant</p>
+              <p className="text-xs text-gray-400">Bolinao Municipal Library</p>
+            </div>
+            <button
+              onClick={() => setOpen(false)}
+              aria-label="Minimize chat"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-lg leading-none hover:bg-white/25"
+            >
+              –
+            </button>
           </div>
 
           <div ref={bodyRef} className="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-4">
