@@ -46,3 +46,6 @@ reminders/obj/
 *.zip
 reminders/bin/
 reminders/obj/
+
+*backups
+backups/

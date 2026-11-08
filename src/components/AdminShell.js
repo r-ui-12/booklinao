@@ -20,7 +20,7 @@ const GROUPS = [
   { label: "Front desk", items: [["/admin/circulation", "Circulation", "circ"], ["/admin/reservations", "Reservations", "res"]] },
   { label: "Catalog", items: [["/admin/books", "Books", "books"], ["/admin/books/import", "Import", "imp"]] },
   { label: "People", items: [["/admin/patrons", "Patrons", "users"]] },
-  { label: "Insights", items: [["/admin/analytics", "Analytics", "chart"], ["/admin/sms", "Reminders", "bell"]] },
+  { label: "Insights", items: [["/admin/analytics", "Analytics", "chart"], ["/admin/reports", "Reports", "chart"], ["/admin/sms", "Reminders", "bell"]] },
 ];
 
 function Icon({ name }) {

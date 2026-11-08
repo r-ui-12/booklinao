@@ -438,3 +438,10 @@ html:not([data-theme="dark"]) .bl-hero-wrap::after {
 @keyframes bl-n1 { to { transform: translate(28vw, 22vh) scale(1.25); } }
 @keyframes bl-n2 { to { transform: translate(-30vw, -18vh) scale(1.2); } }
 @keyframes bl-n3 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-22vw, 18vh) scale(1.3); } 100% { transform: translate(18vw, -20vh) scale(.9); } }
+
+@media print {
+  .bl-side, .bl-top, .no-print, .bl-scrim { display: none !important; }
+  .bl-admin { display: block; background: #fff; }
+  body { background: #fff; }
+  .bl-admin * { color: #000 !important; box-shadow: none !important; }
+}
