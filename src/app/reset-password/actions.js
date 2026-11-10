@@ -3,12 +3,14 @@
 import bcrypt from "bcryptjs";
 import { createHash } from "crypto";
 import { supabaseServer } from "@/lib/supabaseServer";
+import { validatePassword } from "@/lib/password";
 
 export async function resetPassword(token, prevState, formData) {
   const next = (formData.get("next") ?? "").toString();
   const confirm = (formData.get("confirm") ?? "").toString();
 
-  if (next.length < 8) return { ok: false, message: "Your new password must be at least 8 characters." };
+  const problem = validatePassword(next);
+  if (problem) return { ok: false, message: problem };
   if (next !== confirm) return { ok: false, message: "The passwords don't match." };
 
   const supabase = supabaseServer();

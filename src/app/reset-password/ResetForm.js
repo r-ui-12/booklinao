@@ -1,5 +1,5 @@
 "use client";
-
+import { PASSWORD_HINT } from "@/lib/password";
 import Link from "next/link";
 import { useActionState } from "react";
 import { resetPassword } from "./actions";
@@ -24,7 +24,7 @@ export default function ResetForm({ token }) {
   return (
     <div className="rounded-3xl border border-gray-200 bg-white p-8 shadow-sm">
       <h1 className="mb-1 text-2xl font-bold text-black">Choose a new password</h1>
-      <p className="mb-6 text-sm text-gray-500">At least 8 characters.</p>
+      <p className="mb-6 text-sm text-gray-500">{PASSWORD_HINT}</p>
 
       <form action={formAction} className="space-y-4">
         <div>

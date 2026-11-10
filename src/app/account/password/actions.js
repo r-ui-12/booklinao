@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { validatePassword } from "@/lib/password"; 
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { getPatronSession } from "@/lib/patronSession";
@@ -13,7 +14,8 @@ export async function changePassword(prevState, formData) {
   const next = (formData.get("next") ?? "").toString();
   const confirm = (formData.get("confirm") ?? "").toString();
 
-  if (next.length < 8) return { message: "Your new password must be at least 8 characters." };
+  const problem = validatePassword(next);
+  if (problem) return { message: problem };
   if (next !== confirm) return { message: "The new passwords don't match." };
   if (next === current) return { message: "Your new password must be different from the current one." };
 

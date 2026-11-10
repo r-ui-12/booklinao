@@ -1,5 +1,5 @@
 "use client";
-
+import { PASSWORD_HINT } from "@/lib/password";
 import { useActionState } from "react";
 import { changePassword } from "./actions";
 
@@ -13,7 +13,7 @@ export default function PasswordForm() {
     <div className="rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
       <h1 className="mb-1 text-2xl font-bold text-black">Choose your password</h1>
       <p className="mb-6 text-sm text-gray-500">
-        Enter the temporary password the librarian gave you, then pick a new one (at least 8 characters).
+        Enter the temporary password the librarian gave you, then pick a new one {PASSWORD_HINT}.
       </p>
 
       <form action={formAction} className="space-y-4">
