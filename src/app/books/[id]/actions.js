@@ -5,8 +5,7 @@ import { supabaseServer } from "@/lib/supabaseServer";
 import { getPatronSession } from "@/lib/patronSession";
 import { changeCopies } from "@/lib/copies";
 import { nowStamp, renumberQueue, HOLD_DAYS } from "@/lib/reservations";
-
-const MAX_ACTIVE_RESERVATIONS = 3;
+import { POLICY } from "@/lib/policy";
 
 export async function reserveBook(bookId, prevState, formData) {
   const session = await getPatronSession();
@@ -54,14 +53,14 @@ export async function reserveBook(bookId, prevState, formData) {
     return { ok: false, message: "You already have a reservation for this book." };
   }
 
-  const limit = patron.id_verified_in_person === false ? 1 : MAX_ACTIVE_RESERVATIONS;
+  const limit = patron.id_verified_in_person === false ? 1 : POLICY.MAX_ACTIVE_RESERVATIONS;
   if ((mine?.length ?? 0) >= limit) {
       return {
         ok: false,
         message:
           limit === 1
             ? "You can reserve one book until the librarian checks your ID at your first pickup."
-            : `You can have at most ${MAX_ACTIVE_RESERVATIONS} active reservations.`,
+            : `You can have at most ${POLICY.MAX_ACTIVE_RESERVATIONS} active reservations.`,
       };
     }
 

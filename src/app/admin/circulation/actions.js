@@ -6,9 +6,7 @@ import { getSession } from "@/lib/session";
 import { todayManila, addDays } from "@/lib/dates";
 import { changeCopies } from "@/lib/copies";
 import { releaseCopy, nowStamp } from "@/lib/reservations";
-
-const LOAN_DAYS = 14;
-const MAX_ACTIVE_LOANS = 3;
+import { POLICY, maxLoansFor, onProbation, patronAfterReturn, renewedDue } from "@/lib/policy";
 
 export async function checkoutBook(patronId, bookId) {
   const session = await getSession();
@@ -24,7 +22,7 @@ export async function checkoutBook(patronId, bookId) {
 
   const { data: patron } = await supabase
     .from("patrons")
-    .select("patron_id, full_name, status, id_verified_in_person")
+    .select("patron_id, full_name, status, id_verified_in_person, probation_until, clean_return_streak")
     .eq("patron_id", patronId)
     .maybeSingle();
   if (!patron) {
@@ -55,8 +53,13 @@ export async function checkoutBook(patronId, bookId) {
   if (active?.some((l) => l.due_date < today)) {
     return { ok: false, message: `${patron.full_name} has an overdue book. It must be returned before borrowing again.` };
   }
-  if ((active?.length ?? 0) >= MAX_ACTIVE_LOANS) {
-    return { ok: false, message: `${patron.full_name} already has ${MAX_ACTIVE_LOANS} books borrowed (the limit).` };
+  if ((active?.length ?? 0) >= maxLoansFor(patron)) {
+    return {
+      ok: false,
+      message: onProbation(patron)
+        ? `${patron.full_name} is on probation (1 book at a time) until they make 3 on-time returns or the month ends.`
+        : `${patron.full_name} has reached the limit of ${POLICY.MAX_ACTIVE_LOANS} books.`,
+    };
   }
   if (active?.some((l) => l.book_id === book.book_id)) {
     return { ok: false, message: `${patron.full_name} already has this book borrowed.` };
@@ -85,7 +88,7 @@ export async function checkoutBook(patronId, bookId) {
     }
   }
 
-  const due = addDays(today, LOAN_DAYS);
+  const due = addDays(today, POLICY.LOAN_DAYS);
   const { error } = await supabase.from("loans").insert({
     book_id: book.book_id,
     patron_id: patron.patron_id,
@@ -123,15 +126,16 @@ export async function returnLoan(loanId, prevState, formData) {
 
   const { data: loan } = await supabase
     .from("loans")
-    .select("loan_id, book_id, return_date")
+    .select("loan_id, book_id, patron_id, due_date, return_date")
     .eq("loan_id", loanId)
     .maybeSingle();
   if (!loan) return { ok: false, message: "Loan not found." };
   if (loan.return_date) return { ok: false, message: "This loan was already returned." };
 
+  const today = todayManila();
   const { data: updated, error } = await supabase
     .from("loans")
-    .update({ return_date: todayManila(), status: "Returned" })
+    .update({ return_date: today, status: "Returned" })
     .eq("loan_id", loanId)
     .is("return_date", null)
     .select("loan_id");
@@ -140,13 +144,29 @@ export async function returnLoan(loanId, prevState, formData) {
     return { ok: false, message: `Could not mark as returned${error ? `: ${error.message}` : "."}` };
   }
 
+  // Probation / rehabilitation
+  const { data: patron } = await supabase
+    .from("patrons")
+    .select("patron_id, probation_until, clean_return_streak")
+    .eq("patron_id", loan.patron_id)
+    .maybeSingle();
+  let note = "";
+  if (patron) {
+    const wasOnProbation = onProbation(patron);
+    const changes = patronAfterReturn(patron, loan, today);
+    await supabase.from("patrons").update(changes).eq("patron_id", patron.patron_id);
+    if (today > loan.due_date) note = " Late return: patron is now on 1-month probation (1 book at a time).";
+    else if (wasOnProbation && changes.probation_until === null) note = " Probation cleared. Borrowing limit is back to 3 books.";
+    else if (wasOnProbation) note = ` On-time return ${changes.clean_return_streak} of ${POLICY.CLEAN_RETURNS_TO_CLEAR} to clear probation.`;
+  }
+
   const result = await releaseCopy(supabase, loan.book_id);
 
   revalidatePath("/admin/circulation");
   revalidatePath("/admin/reservations");
   return {
     ok: true,
-    message: result === "held" ? "Returned. The copy is now held for the next person in line." : "Returned.",
+    message: (result === "held" ? "Returned. The copy is now held for the next person in line." : "Returned.") + note,
   };
 }
 
@@ -169,4 +189,21 @@ export async function confirmIdChecked(patronId) {
     .update({ id_verified_in_person: true })
     .eq("patron_id", patronId);
   return error ? { ok: false, message: error.message } : { ok: true };
+}
+
+export async function renewLoan(loanId) {
+  const session = await getSession();
+  if (!session) return { ok: false, message: "Please sign in again." };
+  const supabase = supabaseServer();
+  const { data: loan } = await supabase
+    .from("loans")
+    .select("loan_id, borrow_date, due_date, return_date, renewals")
+    .eq("loan_id", loanId)
+    .maybeSingle();
+  if (!loan) return { ok: false, message: "Loan not found." };
+  const due = renewedDue(loan);
+  if (!due) return { ok: false, message: "Cannot renew: already renewed, overdue, or returned." };
+  await supabase.from("loans").update({ due_date: due, renewals: (loan.renewals || 0) + 1 }).eq("loan_id", loanId);
+  revalidatePath("/admin/circulation");
+  return { ok: true, message: `Renewed. New due date: ${due} (7 days from checkout).` };
 }

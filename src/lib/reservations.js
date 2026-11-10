@@ -1,7 +1,7 @@
 import { changeCopies } from "@/lib/copies";
 
 // How many days a "Ready" reservation is held for the patron.
-export const HOLD_DAYS = 3;
+export const HOLD_DAYS = 1;
 
 // Timestamp used for reservation_date / notified_date.
 export function nowStamp() {

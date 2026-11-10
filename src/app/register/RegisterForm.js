@@ -45,7 +45,8 @@ export default function RegisterForm() {
         <h1 className="mb-2 text-2xl font-bold text-black">Check your email</h1>
         <p className="text-sm text-gray-500">
           We sent your card number and a link to set your password. Open it to activate your account.
-          Before your first pickup, bring your original valid ID so the librarian can verify it.
+          To borrow books, bring your original valid ID to the library desk so the librarian can verify it.
+          You will leave the ID at the desk while you have the books.
         </p>
       </div>
     );
@@ -55,7 +56,7 @@ export default function RegisterForm() {
     <form onSubmit={onSubmit} className="space-y-4 rounded-3xl border border-gray-200 bg-white p-8 shadow-sm">
       <h1 className="text-2xl font-bold text-black">Get a library card</h1>
       <p className="text-sm text-gray-500">
-        Register online in a minute. You can reserve a book right away. The librarian checks your ID the first time you pick one up.
+        Register online in a minute. You can reserve a book right away. To borrow, the librarian first checks your original ID at the desk, and you leave it there while you have the book.
       </p>
 
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />

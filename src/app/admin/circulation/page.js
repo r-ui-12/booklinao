@@ -2,6 +2,7 @@ import { supabaseServer } from "@/lib/supabaseServer";
 import { todayManila } from "@/lib/dates";
 import CirculationDesk from "./CirculationDesk";
 import ReturnButton from "./ReturnButton";
+import RenewButton from "./RenewButton";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export default async function CirculationPage() {
 
   const { data: loans, error } = await supabase
     .from("loans")
-    .select("loan_id, book_id, patron_id, borrow_date, due_date")
+    .select("loan_id, book_id, patron_id, borrow_date, due_date, renewals")
     .is("return_date", null)
     .order("due_date", { ascending: true });
 
@@ -79,6 +80,8 @@ export default async function CirculationPage() {
                     {late && ` (${daysLate(l.due_date)} day${daysLate(l.due_date) === 1 ? "" : "s"} overdue)`}
                   </td>
                   <td className="py-3 whitespace-nowrap">
+                    {!late && !(l.renewals >= 1) && <RenewButton loanId={l.loan_id} />}
+                    {l.renewals >= 1 && <span className="mr-2 text-xs text-gray-500">Renewed</span>}
                     <ReturnButton loanId={l.loan_id} title={book?.title ?? "this book"} />
                   </td>
                 </tr>

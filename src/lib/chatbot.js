@@ -2,10 +2,7 @@ import { LIBRARY } from "./library";
 import { HOLD_DAYS, parseStamp } from "./reservations";
 import { searchBooks } from "./search";
 
-// Keep these in sync with the staff rules (circulation and reservation actions).
-const LOAN_DAYS = 14;
-const MAX_LOANS = 3;
-const MAX_RESERVATIONS = 3;
+import { POLICY } from "./policy";
 
 const real = (s) => s && !String(s).startsWith("REPLACE");
 const reply = (text, books = []) => ({ text, books });
@@ -79,22 +76,22 @@ async function respond(intent, supabase, session) {
 
     case "card":
       return reply(
-        "Register online at Get a library card and confirm your email. You can reserve one book right away. At your first pickup, bring a valid ID so the librarian can verify it. Then you can borrow normally."
+        "Register online at Get a library card and confirm your email. You can reserve one book right away. To borrow, bring a valid ID to the library desk so the librarian can verify it. You will leave the ID at the desk while you have the book."
       );
 
     case "borrow_rules":
       return reply(
-        `Loans last ${LOAN_DAYS} days and you can borrow up to ${MAX_LOANS} books at a time. Overdue books must be returned before you can borrow again. Please ask the librarian about renewals.`
+        `You can borrow up to ${POLICY.MAX_ACTIVE_LOANS} books at a time for ${POLICY.LOAN_DAYS} days. Loans can be renewed, up to ${POLICY.MAX_LOAN_DAYS} days in total. Please leave a valid ID at the front desk while you have the books.`
       );
 
     case "reserve_rules":
       return reply(
-        `Sign in with your library card, open a book's page, and press Reserve (or Join the waiting list if every copy is out). A free copy is held for you for ${HOLD_DAYS} days. If none is free, you join a queue and the page shows an estimated date. You can have up to ${MAX_RESERVATIONS} reservations and cancel any time from My Account. You pick the book up at the library with your ID.`
+        `Sign in with your library card, open a book's page, and press Reserve (or Join the waiting list if every copy is out). A free copy is held for you for 24 hours, so pick it up within a day or the hold expires. If none is free, you join a queue and the page shows an estimated date. You can have up to ${POLICY.MAX_ACTIVE_RESERVATIONS} reservations and cancel any time from My Account. You pick the book up at the library with your ID.`
       );
 
     case "overdue":
       return reply(
-        "Overdue books must be returned before you can borrow more, and reminders are sent before and after the due date. Please ask the librarian about any fines."
+        "The library charges no fines. But if a book is returned late, your account goes on a 1-month probation, and you can borrow only 1 book at a time. Three on-time returns in a row end the probation and bring your limit back to 3 books. Reminders are sent before and after the due date."
       );
 
     case "password":

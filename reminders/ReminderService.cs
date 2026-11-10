@@ -5,9 +5,9 @@ namespace BookLinao.Reminders;
 
 public class ReminderService
 {
-    private const int DueSoonDays = 2;        // remind this many days before the due date
-    private const int OverdueRepeatDays = 3;  // repeat overdue texts every N days
-    private const int HoldDays = 3;           // keep in sync with HOLD_DAYS in src/lib/reservations.js
+    private const int DueSoonDays = 1;        // remind this many days before the due date
+    private const int OverdueRepeatDays = 1;  // repeat overdue texts every N days
+    private const int HoldDays = 1;           // keep in sync with HOLD_DAYS in src/lib/reservations.js
     private const string LibraryName = "Bolinao Municipal Library";
 
     private static readonly Regex MobilePattern = new(@"^09\d{9}$");
