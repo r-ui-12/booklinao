@@ -21,6 +21,8 @@ const ICONS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   guide: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
 };
 
 function Icon({ name }) {
@@ -114,27 +116,28 @@ export default function PublicNavBar({ patronName }) {
       ["/register", "Get a library card"],
     ];
     return (
-      <header className="bl-vtop" style={glass}>
-        <Logo />
-        <nav className={"bl-vnav" + (open ? " open" : "")}>
-          {vlinks.map(([href, label]) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)} className={isActive(href) ? "active" : ""}>
-              {label}
+      <>
+        <header className="bl-vtop" style={glass}>
+          {/* …keep everything that's already inside the header… */}
+        </header>
+        <nav className="bl-tabbar bl-tabbar-v" aria-label="Quick navigation">
+          {[
+            ["/catalog", "Catalog", "catalog"],
+            ["/guide", "Guide", "guide"],
+            ["/visit", "Visit", "visit"],
+            ["/register", "Join", "users"],
+          ].map(([href, label, icon]) => (
+            <Link key={href} href={href} className={isActive(href) ? "active" : ""}>
+              <Icon name={icon} />
+              <span>{label}</span>
             </Link>
           ))}
-          <Link href="/login" onClick={() => setOpen(false)} className="bl-vstaff">Staff</Link>
+          <Link href="/signin" className="bl-tab-cta">
+            <Icon name="login" />
+            <span>Sign in</span>
+          </Link>
         </nav>
-        <div className="bl-vtools">
-          <button className="bl-icon-btn" onClick={flipTheme} aria-label="Toggle dark mode">
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-          </button>
-          <button className="bl-icon-btn" onClick={flipSound} aria-label="Toggle sound">
-            <Icon name={muted ? "soundOff" : "soundOn"} />
-          </button>
-          <Link href="/signin" className="bl-cta">Sign in</Link>
-          <button className="bl-icon-btn bl-vburger" onClick={() => setOpen((o) => !o)} aria-label="Open menu">☰</button>
-        </div>
-      </header>
+      </>
     );
   }
 
@@ -191,7 +194,7 @@ export default function PublicNavBar({ patronName }) {
           <Link href="/signin" className="bl-cta">Sign in</Link>
         )}
       </header>
-            <nav className="bl-tabbar" aria-label="Quick navigation">
+        <nav className="bl-tabbar bl-tabbar-p" aria-label="Quick navigation">
         {[
           ["/home", "Home", "home"],
           ["/catalog", "Catalog", "catalog"],
@@ -203,6 +206,10 @@ export default function PublicNavBar({ patronName }) {
             <span>{label}</span>
           </Link>
         ))}
+        <button type="button" onClick={() => setOpen(true)}>
+          <Icon name="menu" />
+          <span>More</span>
+        </button>
       </nav>
     </>
   );

@@ -538,7 +538,7 @@ html:not([data-theme="dark"]) .bl-hero-wrap::after {
   .bl-search button { padding: 0 20px; }
   .bl-stats { gap: 26px; margin-top: 20px; }
   .bl-stat-num { font-size: 22px; }
-  .bl-float-stage { display: none; }
+  
 
   /* catalog: two compact cards per row */
   .bl-wrap { padding: 22px 14px 32px; }
@@ -604,4 +604,33 @@ html:not([data-theme="dark"]) .bl-hero-wrap::after {
 @media (max-width: 520px) {
   .bl-chat > button { right: 14px !important; bottom: 18px !important; }
   .bl-chat > div { right: 8px !important; left: 8px !important; width: auto !important; bottom: 76px; max-height: 70vh !important; }
-} 
+}
+
+/* ===== Phone nav + parallax stage ===== */
+@media (max-width: 860px) {
+  .bl-float-stage { display: block; --s: .72; height: 250px; margin-top: 6px; }
+  .bl-tabbar-v { display: flex; }
+  .bl-vtools .bl-cta { display: none; } /* "Sign in" lives in the tab bar */
+}
+@media (min-width: 861px) and (max-width: 960px) {
+  .bl-tabbar-v { display: none; }
+  .bl-page:has(.bl-tabbar-v) { padding-bottom: 0; }
+}
+
+/* tab bar polish */
+.bl-tabbar :is(a, button) {
+  position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 10px 2px 8px; font: inherit; font-size: 11.5px; font-weight: 600; text-decoration: none;
+  color: var(--muted); background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.bl-tabbar :is(a, button):active { background: var(--primary-soft); }
+.bl-tabbar a.active { color: var(--primary); }
+.bl-tabbar a.active::before {
+  content: ""; position: absolute; top: 0; left: 26%; right: 26%; height: 3px; border-radius: 0 0 4px 4px; background: var(--primary);
+}
+.bl-tabbar svg { width: 24px; height: 24px; }
+.bl-tabbar .bl-tab-cta { color: var(--text); }
+.bl-tabbar .bl-tab-cta svg {
+  box-sizing: border-box; width: 30px; height: 30px; padding: 6px; border-radius: 10px;
+  background: var(--primary); color: var(--on-primary);
+}
