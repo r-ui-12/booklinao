@@ -1,9 +1,11 @@
 import Link from "next/link";
 import PublicNav from "@/components/PublicNav";
+import StarField from "@/components/StarField";
+import FloatingBooks from "@/components/FloatingBooks";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { searchBooks } from "@/lib/search";
-import { coverColor, coverGlow } from "@/lib/cover";
 import { getPatronSession } from "@/lib/patronSession";
+import { coverColor, coverGlow } from "@/lib/cover";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,9 @@ export default async function CatalogPage({ searchParams }) {
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
   const term = q.replace(/[,()%]/g, " ").trim();
   const supabase = supabaseServer();
+
+  // Visitors landing on the plain catalog get the hero first.
+  const showHero = !session && !term && page === 1;
 
   let books = [];
   let count = 0;
@@ -42,28 +47,78 @@ export default async function CatalogPage({ searchParams }) {
     error = e;
   }
 
+  let floating = [];
+  let availableCount = 0;
+  if (showHero) {
+    const [{ data: recent }, { count: avail }] = await Promise.all([
+      supabase.from("books").select("book_id, title, author, available_copies").order("date_added", { ascending: false }).limit(12),
+      supabase.from("books").select("book_id", { count: "exact", head: true }).gt("available_copies", 0),
+    ]);
+    floating = [...(recent ?? [])].sort(() => Math.random() - 0.5).slice(0, 6);
+    availableCount = avail ?? 0;
+  }
+
   const totalPages = term ? 1 : Math.max(1, Math.ceil(count / PAGE_SIZE));
   const pageHref = (p) => `/catalog?${new URLSearchParams({ page: String(p) })}`;
 
   return (
     <div className="bl-page">
       <PublicNav />
-      <main className="bl-wrap">
-        <div className="bl-cat-head">
-          <span className="bl-eyebrow"><span className="bl-eyebrow-dot" />Bolinao Municipal Library</span>
-          <h1 className="bl-title">Browse the catalog</h1>
-          <p className="bl-cat-sub">Search by title, author, or describe what you want to read.</p>
-        </div>
 
-        <form className="bl-search-light">
-          <input name="q" defaultValue={q} placeholder="Search by title, author, or describe what you want to read" />
-          <button type="submit">Search</button>
-        </form>
-        {!session && (
-          <p className="bl-notice">
-            Want to reserve a book? <Link href="/register">Get a library card</Link> or <Link href="/signin">sign in</Link>.
-            New here? <Link href="/guide">Take the tour</Link>.
-          </p>
+      {showHero && (
+        <div className="bl-hero-wrap">
+          <StarField />
+          <div className="bl-hero">
+            <div>
+              <div className="bl-eyebrow">
+                <span className="bl-eyebrow-dot" />
+                Bolinao Municipal Library · Official Catalog
+              </div>
+              <h1>Find the right book, even when you don&apos;t know its name.</h1>
+              <p className="bl-lead">
+                Describe a topic, a feeling, or a story. Search finds books by meaning, then reserve with one click.
+              </p>
+              <form action="/catalog" className="bl-search">
+                <input name="q" placeholder="Try: a story about grief and healing" />
+                <button type="submit">Search</button>
+              </form>
+              <div className="bl-stats">
+                <div className="bl-stat">
+                  <span className="bl-stat-num">{count}</span>
+                  <span className="bl-stat-lbl">Titles</span>
+                </div>
+                <div className="bl-stat">
+                  <span className="bl-stat-num">{availableCount}</span>
+                  <span className="bl-stat-lbl">Available now</span>
+                </div>
+              </div>
+            </div>
+            <FloatingBooks books={floating} />
+          </div>
+        </div>
+      )}
+
+      <main className="bl-wrap">
+        {showHero ? (
+          <h2 className="bl-title">Browse the catalog</h2>
+        ) : (
+          <>
+            <div className="bl-cat-head">
+              <span className="bl-eyebrow"><span className="bl-eyebrow-dot" />Bolinao Municipal Library</span>
+              <h1 className="bl-title">Browse the catalog</h1>
+              <p className="bl-cat-sub">Search by title, author, or describe what you want to read.</p>
+            </div>
+            <form className="bl-search-light">
+              <input name="q" defaultValue={q} placeholder="Search by title, author, or describe what you want to read" />
+              <button type="submit">Search</button>
+            </form>
+            {!session && (
+              <p className="bl-notice">
+                Want to reserve a book? <Link href="/register">Get a library card</Link> or <Link href="/signin">sign in</Link>.
+                New here? <Link href="/guide">Take the tour</Link>.
+              </p>
+            )}
+          </>
         )}
 
         <p className="bl-meta">
@@ -81,12 +136,7 @@ export default async function CatalogPage({ searchParams }) {
           {books.map((b) => {
             const available = b.available_copies > 0;
             return (
-              <Link
-                key={b.book_id}
-                href={`/books/${b.book_id}`}
-                className="bl-card"
-                style={{ "--glow": coverGlow(b.title) }}
-              >
+              <Link key={b.book_id} href={`/books/${b.book_id}`} className="bl-card" style={{ "--glow": coverGlow(b.title) }}>
                 <div className="bl-cover" style={{ background: coverColor(b.title) }}>{b.title}</div>
                 <div className="bl-card-body">
                   <p className="bl-card-title">{b.title}</p>
@@ -94,9 +144,7 @@ export default async function CatalogPage({ searchParams }) {
                   <span className={"bl-pill" + (available ? "" : " bl-pill-out")}>
                     {available ? "Available" : "Checked out"}
                   </span>
-                  {b.via === "meaning" && (
-                    <p className="mt-2 text-xs italic text-cyan-700">Similar in meaning</p>
-                  )}
+                  {b.via === "meaning" && <p className="mt-2 text-xs italic text-cyan-700">Similar in meaning</p>}
                 </div>
               </Link>
             );

@@ -106,6 +106,38 @@ export default function PublicNavBar({ patronName }) {
     boxShadow: scrolled ? "var(--shadow-sm)" : "none",
   };
 
+  if (!patronName) {
+    const vlinks = [
+      ["/catalog", "Catalog"],
+      ["/guide", "New to the site?"],
+      ["/visit", "Visit"],
+      ["/register", "Get a library card"],
+    ];
+    return (
+      <header className="bl-vtop" style={glass}>
+        <Logo />
+        <nav className={"bl-vnav" + (open ? " open" : "")}>
+          {vlinks.map(([href, label]) => (
+            <Link key={href} href={href} onClick={() => setOpen(false)} className={isActive(href) ? "active" : ""}>
+              {label}
+            </Link>
+          ))}
+          <Link href="/login" onClick={() => setOpen(false)} className="bl-vstaff">Staff</Link>
+        </nav>
+        <div className="bl-vtools">
+          <button className="bl-icon-btn" onClick={flipTheme} aria-label="Toggle dark mode">
+            <Icon name={theme === "dark" ? "sun" : "moon"} />
+          </button>
+          <button className="bl-icon-btn" onClick={flipSound} aria-label="Toggle sound">
+            <Icon name={muted ? "soundOff" : "soundOn"} />
+          </button>
+          <Link href="/signin" className="bl-cta">Sign in</Link>
+          <button className="bl-icon-btn bl-vburger" onClick={() => setOpen((o) => !o)} aria-label="Open menu">☰</button>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <>
       {open && <div className="bl-scrim" onClick={() => setOpen(false)} />}

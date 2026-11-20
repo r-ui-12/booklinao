@@ -489,3 +489,23 @@ html:not([data-theme="dark"]) .bl-hero-wrap::after {
 .bl-gchat-form button { padding: 0 20px; border: 0; border-radius: 999px; font-weight: 700; cursor: pointer;
   background: var(--primary); color: var(--on-primary); }
 .bl-gchat-form button:disabled { opacity: .5; }
+
+/* visitor top bar: no side panel */
+.bl-page:has(.bl-vtop) { padding-left: 0; }
+.bl-vtop { position: sticky; top: 0; z-index: 50; height: 64px; display: flex; align-items: center; gap: 28px;
+  padding: 0 32px; border-bottom: 1px solid var(--line); }
+.bl-vnav { display: flex; align-items: center; gap: 4px; flex: 1; }
+.bl-vnav a { padding: 8px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.bl-vnav a:hover { color: var(--text); background: var(--primary-soft); }
+.bl-vnav a.active { color: var(--primary); background: var(--primary-soft); }
+.bl-vnav .bl-vstaff { margin-left: auto; font-size: 12.5px; opacity: .75; }
+.bl-vtools { display: flex; align-items: center; gap: 8px; }
+.bl-vburger { display: none; }
+@media (max-width: 860px) {
+  .bl-vtop { padding: 0 14px; gap: 10px; justify-content: space-between; }
+  .bl-vburger { display: inline-flex; }
+  .bl-vnav { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; align-items: stretch;
+    padding: 12px 14px 16px; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
+  .bl-vnav.open { display: flex; }
+  .bl-vnav .bl-vstaff { margin-left: 0; }
+}
