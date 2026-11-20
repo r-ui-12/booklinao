@@ -20,15 +20,17 @@ export async function POST(req) {
         .map((h) => ({ role: h.role, text: h.text.slice(0, 400) }))
     : [];
 
+  const mode = body.mode === "guide" ? "guide" : "";
+
   if (!message) {
     return NextResponse.json({ text: "Type a question and I'll do my best to help.", books: [] });
-  }
+  } 
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
   try {
     const session = await getPatronSession();
-    return NextResponse.json(await respond(supabaseServer(), message, session, history, ip));
+    return NextResponse.json(await respond(supabaseServer(), message, session, history, ip, mode));
   } catch (e) {
     console.error("Chat error:", e?.message ?? e);
     return NextResponse.json({ text: "Sorry, something went wrong. Please try again.", books: [] });

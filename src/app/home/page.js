@@ -1,27 +1,38 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import PublicNav from "@/components/PublicNav";
 import StarField from "@/components/StarField";
 import FloatingBooks from "@/components/FloatingBooks";
+import { getPatronSession } from "@/lib/patronSession";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { coverColor, coverGlow } from "@/lib/cover";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const supabase = supabaseServer();
+  const session = await getPatronSession();
+  if (!session) redirect("/signin");
 
-  const [{ data: recent }, { count: total }, { count: available }] = await Promise.all([
+  const supabase = supabaseServer();
+  const [{ data: recent }, { data: loans }, { data: reservations }] = await Promise.all([
     supabase
       .from("books")
       .select("book_id, title, author, available_copies")
       .order("date_added", { ascending: false })
       .limit(12),
-    supabase.from("books").select("book_id", { count: "exact", head: true }),
-    supabase.from("books").select("book_id", { count: "exact", head: true }).gt("available_copies", 0),
+    supabase.from("loans").select("due_date").eq("patron_id", session.patronId).is("return_date", null),
+    supabase
+      .from("reservations")
+      .select("status")
+      .eq("patron_id", session.patronId)
+      .in("status", ["Waiting", "Ready"]),
   ]);
 
   const floating = [...(recent ?? [])].sort(() => Math.random() - 0.5).slice(0, 6);
   const newest = (recent ?? []).slice(0, 6);
+  const firstName = (session.name ?? "").trim().split(" ")[0] || "reader";
+  const ready = (reservations ?? []).filter((r) => r.status === "Ready").length;
+  const nextDue = (loans ?? []).map((l) => l.due_date).sort()[0];
 
   return (
     <div className="bl-page">
@@ -33,9 +44,9 @@ export default async function HomePage() {
           <div>
             <div className="bl-eyebrow">
               <span className="bl-eyebrow-dot" />
-              Bolinao Municipal Library · Official Catalog
+              Welcome back
             </div>
-            <h1>Find the right book, even when you don&apos;t know its name.</h1>
+            <h1>Hello, {firstName}. What will you read next?</h1>
             <p className="bl-lead">
               Describe a topic, a feeling, or a story. Search finds books by meaning, then reserve with one click.
             </p>
@@ -47,12 +58,16 @@ export default async function HomePage() {
 
             <div className="bl-stats">
               <div className="bl-stat">
-                <span className="bl-stat-num">{total ?? 0}</span>
-                <span className="bl-stat-lbl">Titles</span>
+                <span className="bl-stat-num">{loans?.length ?? 0}</span>
+                <span className="bl-stat-lbl">Borrowed</span>
               </div>
               <div className="bl-stat">
-                <span className="bl-stat-num">{available ?? 0}</span>
-                <span className="bl-stat-lbl">Available now</span>
+                <span className="bl-stat-num">{reservations?.length ?? 0}</span>
+                <span className="bl-stat-lbl">Reserved</span>
+              </div>
+              <div className="bl-stat">
+                <span className="bl-stat-num">{nextDue ?? "—"}</span>
+                <span className="bl-stat-lbl">Next due</span>
               </div>
             </div>
           </div>
@@ -62,6 +77,12 @@ export default async function HomePage() {
       </div>
 
       <section className="bl-wrap">
+        {ready > 0 && (
+          <p className="bl-notice">
+            🎉 {ready} reserved book{ready === 1 ? " is" : "s are"} ready for pickup. Bring your ID to the library.{" "}
+            <Link href="/account">See details</Link>
+          </p>
+        )}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 18 }}>
           <h2 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>Recently added</h2>
           <Link href="/catalog" style={{ color: "var(--primary)", fontWeight: 700, textDecoration: "none", fontSize: 14 }}>

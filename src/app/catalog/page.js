@@ -3,6 +3,7 @@ import PublicNav from "@/components/PublicNav";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { searchBooks } from "@/lib/search";
 import { coverColor, coverGlow } from "@/lib/cover";
+import { getPatronSession } from "@/lib/patronSession";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ const PAGE_SIZE = 24;
 
 export default async function CatalogPage({ searchParams }) {
   const sp = await searchParams;
+  const session = await getPatronSession();
   const q = (sp.q ?? "").toString();
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
   const term = q.replace(/[,()%]/g, " ").trim();
@@ -47,12 +49,22 @@ export default async function CatalogPage({ searchParams }) {
     <div className="bl-page">
       <PublicNav />
       <main className="bl-wrap">
-        <h1 className="bl-title">Search the Catalog</h1>
+        <div className="bl-cat-head">
+          <span className="bl-eyebrow"><span className="bl-eyebrow-dot" />Bolinao Municipal Library</span>
+          <h1 className="bl-title">Browse the catalog</h1>
+          <p className="bl-cat-sub">Search by title, author, or describe what you want to read.</p>
+        </div>
 
         <form className="bl-search-light">
           <input name="q" defaultValue={q} placeholder="Search by title, author, or describe what you want to read" />
           <button type="submit">Search</button>
         </form>
+        {!session && (
+          <p className="bl-notice">
+            Want to reserve a book? <Link href="/register">Get a library card</Link> or <Link href="/signin">sign in</Link>.
+            New here? <Link href="/guide">Take the tour</Link>.
+          </p>
+        )}
 
         <p className="bl-meta">
           Showing <strong>{count}</strong> book{count === 1 ? "" : "s"}

@@ -28,5 +28,5 @@ export async function patronLogin(prevState, formData) {
   }
 
   await createPatronSession(p);
-  redirect(p.must_change_password ? "/account/password" : "/account");
+  redirect(p.must_change_password ? "/account/password" : "/home");
 }

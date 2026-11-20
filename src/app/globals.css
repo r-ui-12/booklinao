@@ -445,3 +445,47 @@ html:not([data-theme="dark"]) .bl-hero-wrap::after {
   body { background: #fff; }
   .bl-admin * { color: #000 !important; box-shadow: none !important; }
 }
+
+/* greeting links, catalog header, notices */
+.bl-greet-links { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 6px; }
+.bl-cat-head { margin-bottom: 18px; }
+.bl-cat-head .bl-title { margin-bottom: 6px; }
+.bl-cat-sub { color: var(--muted); font-size: 15px; margin: 0 0 16px; max-width: 640px; line-height: 1.55; }
+.bl-notice { margin: 14px 0 6px; padding: 12px 16px; max-width: 760px; font-size: 14px; color: var(--text);
+  background: var(--primary-soft); border: 1px solid var(--line); border-radius: 14px; }
+.bl-notice a { color: var(--primary); font-weight: 700; }
+
+/* guide page */
+.bl-guide-h { font-size: 22px; font-weight: 800; margin: 40px 0 12px; }
+.bl-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.bl-step { position: relative; padding: 22px 22px 20px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 20px; box-shadow: var(--shadow-sm); }
+.bl-step h3 { margin: 10px 0 6px; font-size: 17px; font-weight: 800; }
+.bl-step p { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.bl-step a { color: var(--primary); font-weight: 700; font-size: 14px; text-decoration: none; }
+.bl-step-num { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center;
+  border-radius: 999px; background: var(--primary); color: var(--on-primary); font-weight: 800; font-size: 14px; }
+.bl-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.bl-rules div { padding: 16px; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.bl-rules b { display: block; font-size: 22px; font-weight: 800; color: var(--primary); }
+.bl-rules span { font-size: 12.5px; color: var(--muted); }
+
+/* guide chat */
+.bl-gchat { max-width: 720px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+  box-shadow: var(--shadow); overflow: hidden; }
+.bl-gchat-body { height: 320px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-2); }
+.bl-gmsg { max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.55; white-space: pre-line; }
+.bl-gmsg.bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); color: var(--text); }
+.bl-gmsg.user { align-self: flex-end; background: var(--primary); color: var(--on-primary); }
+.bl-gchat-wait { font-size: 12px; color: var(--muted); margin: 0; }
+.bl-gchat-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
+.bl-gchat-chips button { padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  background: transparent; color: var(--text); border: 1px solid var(--line); }
+.bl-gchat-chips button:hover { background: var(--primary-soft); }
+.bl-gchat-form { display: flex; gap: 8px; padding: 12px 16px 16px; }
+.bl-gchat-form input { flex: 1; min-width: 0; padding: 10px 16px; border-radius: 999px; font: inherit; font-size: 14px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.bl-gchat-form input:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.bl-gchat-form button { padding: 0 20px; border: 0; border-radius: 999px; font-weight: 700; cursor: pointer;
+  background: var(--primary); color: var(--on-primary); }
+.bl-gchat-form button:disabled { opacity: .5; }

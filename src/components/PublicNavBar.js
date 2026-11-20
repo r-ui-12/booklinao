@@ -20,6 +20,7 @@ const ICONS = {
   moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  guide: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
 };
 
 function Icon({ name }) {
@@ -32,12 +33,20 @@ function Icon({ name }) {
   );
 }
 
-const LINKS = [
-  ["/home", "Home", "home"],
+const VISITOR_LINKS = [
   ["/catalog", "Catalog", "catalog"],
+  ["/guide", "New to the site?", "guide"],
   ["/visit", "Visit the library", "visit"],
   ["/register", "Get a library card", "users"],
   ["/login", "Staff sign-in", "staff"],
+];
+const PATRON_LINKS = [
+  ["/home", "Home", "home"],
+  ["/catalog", "Catalog", "catalog"],
+  ["/account", "My account", "users"],
+  ["/account/card", "My library card", "card"],
+  ["/guide", "Site guide", "guide"],
+  ["/visit", "Visit the library", "visit"],
 ];
 
 export default function PublicNavBar({ patronName }) {
@@ -47,9 +56,7 @@ export default function PublicNavBar({ patronName }) {
   const [theme, setTheme] = useState("light");
   const [muted, setMuted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const links = patronName
-      ? LINKS.map((l) => (l[0] === "/register" ? ["/account/card", "My library card", "card"] : l))
-      : LINKS;
+  const links = patronName ? PATRON_LINKS : VISITOR_LINKS;
 
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
@@ -87,6 +94,8 @@ export default function PublicNavBar({ patronName }) {
       ? pathname === "/home"
       : href === "/catalog"
       ? pathname.startsWith("/catalog") || pathname.startsWith("/books")
+      : href === "/account"
+      ? pathname === "/account" || pathname.startsWith("/account/password")
       : pathname.startsWith(href);
 
   // Blur is inline on purpose: the CSS build step drops backdrop-filter.

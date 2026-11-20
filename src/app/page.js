@@ -52,7 +52,10 @@ export default function Greeting() {
           </Link>
         </div>
 
-        <Link href="/home" className="bl-greet-browse">or just browse the catalog →</Link>
+        <div className="bl-greet-links">
+          <Link href="/catalog" className="bl-greet-browse">or just browse the catalog →</Link>
+          <Link href="/guide" className="bl-greet-browse">New to the site? Take the tour →</Link>
+        </div>
       </div>
     </main>
   );
