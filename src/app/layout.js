@@ -9,6 +9,12 @@ export const metadata = {
 // Runs before the page paints so there is no flash of the wrong theme.
 const themeScript = `try{var t=localStorage.getItem('bl-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}`;
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>

@@ -191,6 +191,19 @@ export default function PublicNavBar({ patronName }) {
           <Link href="/signin" className="bl-cta">Sign in</Link>
         )}
       </header>
+            <nav className="bl-tabbar" aria-label="Quick navigation">
+        {[
+          ["/home", "Home", "home"],
+          ["/catalog", "Catalog", "catalog"],
+          ["/account/card", "Card", "card"],
+          ["/account", "Account", "users"],
+        ].map(([href, label, icon]) => (
+          <Link key={href} href={href} className={isActive(href) ? "active" : ""}>
+            <Icon name={icon} />
+            <span>{label}</span>
+          </Link>
+        ))}
+      </nav>
     </>
   );
 }

@@ -509,3 +509,99 @@ html:not([data-theme="dark"]) .bl-hero-wrap::after {
   .bl-vnav.open { display: flex; }
   .bl-vnav .bl-vstaff { margin-left: 0; }
 }
+
+/* ===== Phone-first polish ===== */
+.bl-tabbar { display: none; }
+
+@media (hover: none) {
+  .bl-card:hover { transform: none; box-shadow: var(--shadow-sm); }
+  .bl-float-book:hover { transform: none; filter: none; }
+  .bl-card:active { transform: scale(.98); }
+}
+
+@media (max-width: 860px) {
+  body { overflow-x: clip; }
+
+  /* iOS zooms into inputs under 16px */
+  .bl-search input, .bl-search-light input, .bl-ptop-search input, .bl-gchat-form input { font-size: 16px; }
+
+  /* visitor top bar */
+  .bl-vtop { height: 56px; }
+  .bl-vnav { top: 56px; }
+  .bl-vnav a { padding: 14px 12px; font-size: 16px; border-radius: 12px; }
+
+  /* hero: compact, search and catalog close to the top */
+  .bl-hero { padding: 26px 18px 34px; gap: 8px; }
+  .bl-eyebrow { font-size: 11px; margin-bottom: 12px; }
+  .bl-hero h1 { font-size: 28px; line-height: 1.15; margin-bottom: 12px; }
+  .bl-lead { font-size: 15px; line-height: 1.55; margin-bottom: 18px; }
+  .bl-search button { padding: 0 20px; }
+  .bl-stats { gap: 26px; margin-top: 20px; }
+  .bl-stat-num { font-size: 22px; }
+  .bl-float-stage { display: none; }
+
+  /* catalog: two compact cards per row */
+  .bl-wrap { padding: 22px 14px 32px; }
+  .bl-title { font-size: 26px; }
+  .bl-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .bl-cover { height: 118px; padding: 10px; font-size: 13px; }
+  .bl-card { border-radius: 16px; }
+  .bl-card-body { padding: 10px 12px 12px; }
+  .bl-card-title { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bl-card-author { font-size: 12px; margin-bottom: 8px; }
+  .bl-pill { font-size: 11px; padding: 2px 8px; }
+  .bl-pager a { padding: 12px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+
+  /* book page */
+  .bl-detail { gap: 22px; }
+  .bl-detail-cover { height: 220px; max-width: 200px; margin: 0 auto; padding: 18px; }
+  .bl-detail h1 { font-size: 26px; }
+  .bl-avail { padding: 14px; }
+
+  /* guide */
+  .bl-steps { grid-template-columns: 1fr; gap: 12px; }
+  .bl-step { padding: 18px; border-radius: 16px; }
+  .bl-gchat-body { height: 50vh; max-height: 360px; }
+
+  /* greeting page */
+  .bl-greet-inner { padding: 32px 18px; }
+  .bl-greet-tag { margin-bottom: 22px; }
+  .bl-greet-intro { margin-top: 22px; font-size: 15px; }
+  .bl-greet-ask { margin-top: 28px; }
+  .bl-greet-choices { gap: 12px; }
+  .bl-greet-card { padding: 18px 20px; }
+}
+
+@media (max-width: 520px) {
+  .bl-vtools button:nth-child(2) { display: none; } /* sound toggle lives in the desktop bar only */
+  .bl-vtop { padding: 0 12px; }
+  .bl-rules { grid-template-columns: repeat(2, 1fr); }
+  .bl-rules div:last-child { grid-column: span 2; }
+}
+
+/* patron bottom tab bar (phones and small tablets) */
+@media (max-width: 960px) {
+  .bl-tabbar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 18px rgba(0, 0, 0, .08);
+  }
+  .bl-tabbar a {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px 8px;
+    font-size: 11px; font-weight: 600; text-decoration: none; color: var(--muted);
+  }
+  .bl-tabbar a.active { color: var(--primary); }
+  .bl-tabbar svg { width: 22px; height: 22px; }
+  .bl-page:has(.bl-tabbar) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+  /* keep floating buttons and the chat above the tab bar */
+  body:has(.bl-tabbar) .bl-fab { bottom: 78px; }
+  body:has(.bl-tabbar) .bl-chat > button { bottom: 78px !important; right: 14px !important; }
+  body:has(.bl-tabbar) .bl-chat > div { bottom: 140px !important; right: 12px !important; max-height: 62vh !important; }
+}
+
+/* chat on phones for everyone */
+@media (max-width: 520px) {
+  .bl-chat > button { right: 14px !important; bottom: 18px !important; }
+  .bl-chat > div { right: 8px !important; left: 8px !important; width: auto !important; bottom: 76px; max-height: 70vh !important; }
+} 
