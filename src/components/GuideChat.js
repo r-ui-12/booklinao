@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ChatText from "./ChatText";
 
 const CHIPS = [
   "How do I reserve a book?",
@@ -50,7 +51,7 @@ export default function GuideChat() {
     <div className="bl-gchat">
       <div className="bl-gchat-body" ref={bodyRef}>
         {messages.map((m, i) => (
-          <div key={i} className={"bl-gmsg " + (m.role === "user" ? "user" : "bot")}>{m.text}</div>
+            <div key={i} className={"bl-gmsg " + (m.role === "user" ? "user" : "bot")}><ChatText text={m.text} /></div>
         ))}
         {busy && <p className="bl-gchat-wait">Thinking…</p>}
       </div>

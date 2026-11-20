@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import ChatText from "./ChatText";
 
 const CHIPS = ["What are your hours?", "How do I get a library card?", "Find a book about friendship"];
 
@@ -72,7 +73,7 @@ export default function ChatWidget() {
                     m.role === "user" ? "bg-black text-white" : "border border-gray-200 bg-white"
                   }`}
                 >
-                  <p className="whitespace-pre-line">{m.text}</p>
+                     <p className="whitespace-pre-line"><ChatText text={m.text} /></p>
                   {m.books?.length > 0 && (
                     <div className="mt-2 space-y-2">
                       {m.books.map((b) => (
