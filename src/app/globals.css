@@ -634,3 +634,10 @@ html:not([data-theme="dark"]) .bl-hero-wrap::after {
   box-sizing: border-box; width: 30px; height: 30px; padding: 6px; border-radius: 10px;
   background: var(--primary); color: var(--on-primary);
 }
+
+@media (max-width: 860px) {
+  .bl-vtop { justify-content: space-between; }
+  .bl-vtop .bl-logo-mark { width: 34px; height: 34px; }
+  .bl-vtop .bl-logo-name { font-size: 19px; }
+  .bl-vtop .bl-logo-sub { display: none; }
+}
