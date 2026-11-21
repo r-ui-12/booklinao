@@ -1,13 +1,18 @@
 import Link from "next/link";
 import StarField from "@/components/StarField";
 import { LIBRARY } from "@/lib/library";
+import { redirect } from "next/navigation";
+import { getPatronSession } from "@/lib/patronSession";
 
 const QUOTE = "Education is the most powerful weapon which you can use to change the world.";
 const AUTHOR = "Nelson Mandela";
 
 export const metadata = { title: "Welcome — BookLinao" };
 
-export default function Greeting() {
+export default async function Greeting() {
+  const session = await getPatronSession();
+  if (session) redirect("/home");
+
   return (
     <main className="bl-greet">
       <div className="bl-neb bl-neb-1" />

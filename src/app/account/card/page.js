@@ -4,6 +4,7 @@ import CopyCard from "./CopyCard";
 import { getPatronSession } from "@/lib/patronSession";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { LIBRARY } from "@/lib/library";
+import { POLICY } from "@/lib/policy";
 
 export const dynamic = "force-dynamic";
 
@@ -56,11 +57,15 @@ export default async function CardPage() {
 
         <CopyCard value={p.digital_card_number} />
 
-        <p style={{ fontSize: 13.5, color: "var(--muted)", textAlign: "center", maxWidth: 420, margin: 0, lineHeight: 1.6 }}>
-          {verified
-            ? `Show this card at the ${LIBRARY.name} front desk when you pick up or return books.`
-            : "Bring your original valid ID to your first pickup. Once the librarian checks it, you can borrow normally."}
-        </p>
+          <div className="bl-notice" style={{ maxWidth: 420, margin: 0 }}>
+          <b>How borrowing works</b>
+          <ol style={{ margin: "8px 0 0", paddingLeft: 18, lineHeight: 1.7 }}>
+            <li>Show a valid ID at the desk{verified ? "" : " (the librarian verifies it the first time)"}.</li>
+            <li>Leave the ID at the desk while you have the book. Loans last {POLICY.LOAN_DAYS} days.</li>
+            <li>Need more time? Come back on or before the due date to renew (up to {POLICY.MAX_LOAN_DAYS} days).</li>
+            <li>Return the book to get your ID back.</li>
+          </ol>
+        </div>
       </main>
     </div>
   );

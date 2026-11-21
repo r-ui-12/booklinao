@@ -7,6 +7,7 @@ import { supabaseServer } from "@/lib/supabaseServer";
 import { todayManila } from "@/lib/dates";
 import { expireStaleHolds, parseStamp, HOLD_DAYS } from "@/lib/reservations";
 import { patronLogout } from "./actions";
+import { POLICY, onProbation } from "@/lib/policy";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function AccountPage() {
 
   const { data: patron } = await supabase
     .from("patrons")
-    .select("patron_id, full_name, digital_card_number, contact_number, email, status, must_change_password")
+    .select("patron_id, full_name, digital_card_number, contact_number, email, status, must_change_password, probation_until, clean_return_streak")
     .eq("patron_id", session.patronId)
     .maybeSingle();
 
@@ -29,7 +30,7 @@ export default async function AccountPage() {
   const [{ data: loans }, { data: reservations }] = await Promise.all([
     supabase
       .from("loans")
-      .select("loan_id, book_id, borrow_date, due_date, return_date")
+      .select("loan_id, book_id, borrow_date, due_date, return_date, renewals")
       .eq("patron_id", patron.patron_id)
       .order("borrow_date", { ascending: false })
       .limit(30),
@@ -75,6 +76,13 @@ export default async function AccountPage() {
             <Link href="/account/password" className="text-gray-500 underline">Change password</Link>
           </div>
         </div>
+
+        {onProbation(patron) && (
+          <p className="bl-notice" style={{ marginTop: 0 }}>
+            Probation until {patron.probation_until}: you can borrow 1 book at a time.
+            {" "}{POLICY.CLEAN_RETURNS_TO_CLEAR - (patron.clean_return_streak || 0)} on-time return(s) left to clear it.
+          </p>
+        )}
 
         <h2 className="mb-2 text-lg font-bold text-black">My reservations</h2>
         {reservations?.length === 0 && (
@@ -127,6 +135,12 @@ export default async function AccountPage() {
                     <td className={`py-3 ${late ? "font-bold text-red-600" : ""}`}>
                       {l.due_date}
                       {late && " (overdue)"}
+                      {!late && l.renewals >= 1 && <span style={{ display: "block", fontSize: 12, color: "var(--muted)" }}>Renewed</span>}
+                      {!late && !(l.renewals >= 1) && (
+                        <span style={{ display: "block", fontSize: 12, color: "var(--muted)" }}>
+                          Renew at the desk on or before this date
+                        </span>
+                      )}
                     </td>
                   </tr>
                 );

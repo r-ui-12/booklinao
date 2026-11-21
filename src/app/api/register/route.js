@@ -40,12 +40,10 @@ export async function POST(req) {
   const full_name = get("full_name", 120);
   const email = get("email", 160).toLowerCase();
   const address = get("address", 250);
-  const id_type = get("id_type", 60);
-  const id_number = get("id_number", 60);
   let contact = get("contact_number", 20).replace(/[\s-]/g, "");
   if (contact.startsWith("+63")) contact = "0" + contact.slice(3);
 
-  if (!full_name || !address || !id_type || !id_number) return fail("Please fill in every field.");
+  (!full_name || !address) return fail("Please fill in every field.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid email address.");
   if (!/^09\d{9}$/.test(contact)) return fail("Enter a Philippine mobile number like 09171234567.");
   if (body.consent !== true) return fail("Please agree to the privacy notice.");
@@ -56,16 +54,8 @@ export async function POST(req) {
   const old = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
   await supabase.from("patrons").delete().eq("status", "Unconfirmed").lt("registered_date", old);
 
-  const [byEmail, byId] = await Promise.all([
-    supabase.from("patrons").select("patron_id").eq("email", email).limit(1),
-    supabase.from("patrons").select("patron_id").eq("id_type", id_type).eq("id_number", id_number).limit(1),
-  ]);
-  if (byEmail.data?.length || byId.data?.length) {
-    return fail(
-      "These details are already registered. Use \"Forgot your password?\" on the sign-in page, or ask the librarian.",
-      409
-    );
-  }
+  const { data: byEmail } = await supabase.from("patrons").select("patron_id").eq("email", email).limit(1);
+  if (byEmail?.length) {
 
   const password_hash = await bcrypt.hash(randomBytes(24).toString("hex"), 10);
   let card = null;
@@ -75,7 +65,7 @@ export async function POST(req) {
     const { data, error } = await supabase
       .from("patrons")
       .insert({
-        full_name, address, contact_number: contact, email, id_type, id_number,
+        full_name, address, contact_number: contact, email,
         digital_card_number: c, registered_date: todayManila(), status: "Unconfirmed",
         password_hash, must_change_password: false,
         id_verified_in_person: false, registered_online: true,
@@ -108,7 +98,7 @@ export async function POST(req) {
     await sendMail(
       email,
       "Confirm your BookLinao library card",
-      `Hi ${full_name.split(" ")[0]},\n\nYour card number is ${card}.\n\nSet your password to activate your account (link valid for 3 days):\n${link}\n\nUntil you show your original valid ID at the library, you can reserve one book. The librarian checks your ID the first time you pick up a book, and after that you can borrow normally.\n\n- Bolinao Municipal Library`
+      `Hi ${full_name.split(" ")[0]},\n\nYour card number is ${card}.\n\nSet your password to activate your account (link valid for 3 days):\n${link}\n\nYou can reserve one book right away. To borrow, bring a valid ID to the library desk. The librarian verifies it, and you leave it with them while you have the book.
     );
   } catch (e) {
     console.error("Registration email failed:", e?.message ?? e);
