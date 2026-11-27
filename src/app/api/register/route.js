@@ -94,11 +94,11 @@ export async function POST(req) {
   const proto = req.headers.get("x-forwarded-proto") || (host?.startsWith("localhost") ? "http" : "https");
   const link = `${process.env.SITE_URL || `${proto}://${host}`}/reset-password?token=${token}`;
 
-  try {
+    try {
     await sendMail(
       email,
       "Confirm your BookLinao library card",
-      `Hi ${full_name.split(" ")[0]},\n\nYour card number is ${card}.\n\nSet your password to activate your account (link valid for 3 days):\n${link}\n\nYou can reserve one book right away. To borrow, bring a valid ID to the library desk. The librarian verifies it, and you leave it with them while you have the book.
+      `Hi ${full_name.split(" ")[0]},\n\nYour card number is ${card}.\n\nSet your password to activate your account (link valid for 3 days):\n${link}\n\nYou can reserve one book right away. To borrow, bring a valid ID to the library desk. The librarian verifies it, and you leave it with them while you have the book.\n\n- Bolinao Municipal Library`
     );
   } catch (e) {
     console.error("Registration email failed:", e?.message ?? e);
