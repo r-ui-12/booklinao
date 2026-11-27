@@ -56,6 +56,11 @@ export async function POST(req) {
 
   const { data: byEmail } = await supabase.from("patrons").select("patron_id").eq("email", email).limit(1);
   if (byEmail?.length) {
+    return fail(
+      "These details are already registered. Use \"Forgot your password?\" on the sign-in page, or ask the librarian.",
+      409
+    );
+  }
 
   const password_hash = await bcrypt.hash(randomBytes(24).toString("hex"), 10);
   let card = null;
@@ -75,6 +80,7 @@ export async function POST(req) {
       card = c;
       patronId = data[0].patron_id;
     } else if (error?.code !== "23505") {
+      console.error("Registration insert failed:", error?.message ?? error);
       return fail("Could not create your account. Please try again.", 500);
     }
   }
@@ -94,7 +100,7 @@ export async function POST(req) {
   const proto = req.headers.get("x-forwarded-proto") || (host?.startsWith("localhost") ? "http" : "https");
   const link = `${process.env.SITE_URL || `${proto}://${host}`}/reset-password?token=${token}`;
 
-    try {
+  try {
     await sendMail(
       email,
       "Confirm your BookLinao library card",
@@ -112,4 +118,3 @@ export async function POST(req) {
 
   return NextResponse.json({ ok: true });
 }
-
