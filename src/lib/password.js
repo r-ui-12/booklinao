@@ -4,6 +4,7 @@ export const PASSWORD_HINT =
 export function validatePassword(pw) {
   const p = String(pw ?? "");
   if (p.length < 8) return "Password must be at least 8 characters.";
+  if (p.length > 64) return "Password must be 64 characters or fewer.";
   if (!/[a-z]/.test(p)) return "Password needs a lowercase letter.";
   if (!/[A-Z]/.test(p)) return "Password needs an uppercase letter.";
   if (!/[0-9]/.test(p)) return "Password needs a number.";
