@@ -43,7 +43,7 @@ export async function POST(req) {
   let contact = get("contact_number", 20).replace(/[\s-]/g, "");
   if (contact.startsWith("+63")) contact = "0" + contact.slice(3);
 
-  (!full_name || !address) return fail("Please fill in every field.");
+  if (!full_name || !address) return fail("Please fill in every field.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid email address.");
   if (!/^09\d{9}$/.test(contact)) return fail("Enter a Philippine mobile number like 09171234567.");
   if (body.consent !== true) return fail("Please agree to the privacy notice.");
