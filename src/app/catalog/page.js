@@ -40,7 +40,7 @@ export default async function CatalogPage({ searchParams }) {
     const { data, count: c, error: e } = await supabase
       .from("books")
       .select("book_id, title, author, genre, available_copies, total_copies", { count: "exact" })
-      .is("archived_at", null)+
+      .is("archived_at", null)
       .order("title", { ascending: true })
       .range(from, from + PAGE_SIZE - 1);
     books = data ?? [];
