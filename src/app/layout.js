@@ -23,12 +23,12 @@ html:root:root {
   --bg: #e9f1ff; --surface: rgba(255,255,255,.62); --surface-2: rgba(255,255,255,.45);
   --line: rgba(40,80,160,.14);
   --text: #0b1f4a; --muted: #52668c;
-  --primary: #2f6bff; --primary-hover: #1f55e0; --primary-soft: rgba(47,107,255,.12); --on-primary: #fff;
+  --primary: #1f63f0; --primary-hover: #154fd0; --primary-soft: rgba(31,99,240,.14); --on-primary: #fff;
   --accent: #22b8f0; --violet: #7c5cff;
   --glass: rgba(255,255,255,.55); --glass-border: rgba(255,255,255,.8);
   --glass-shadow: 0 10px 34px rgba(40,70,160,.14);
   --nav-glass: rgba(255,255,255,.55);
-  --hero-bg: transparent; --hero-text: #0b1f4a; --hero-sub: #4a5f88;
+  --hero-bg: linear-gradient(135deg,#0a2a63 0%,#0f4fb0 48%,#1d86e0 100%); --hero-text: #fff; --hero-sub: rgba(255,255,255,.84);
   --earth-bg: linear-gradient(180deg,#0b2a66,#06163a);
   --side-bg: rgba(13,43,87,.84); --side-text: #eaf1ff; --side-muted: #b3c6ea;
   --side-hover: rgba(255,255,255,.10); --side-active: rgba(120,190,255,.24); --side-accent: #7dd3fc; --side-line: rgba(255,255,255,.14);
@@ -58,10 +58,10 @@ body .bl-page, body .bl-admin, body .bl-main-col { background: transparent !impo
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(55% 45% at 10% 6%, rgba(96,165,250,.55), transparent 70%),
-    radial-gradient(45% 40% at 94% 22%, rgba(56,189,248,.38), transparent 70%),
-    radial-gradient(50% 45% at 78% 96%, rgba(147,197,253,.55), transparent 70%),
-    linear-gradient(165deg,#e8f2ff 0%,#dbeafe 48%,#cde3ff 100%);
+    radial-gradient(60% 50% at 8% 4%, rgba(37,99,235,.55), transparent 70%),
+    radial-gradient(50% 45% at 96% 24%, rgba(14,165,233,.42), transparent 70%),
+    radial-gradient(55% 50% at 72% 100%, rgba(59,130,246,.50), transparent 70%),
+    linear-gradient(165deg,#d3e6ff 0%,#b3d1ff 50%,#98c1fb 100%);
 }
 html[data-theme="dark"] body::before {
   background:
@@ -157,6 +157,13 @@ body :is(.bl-card, .bl-step, .bl-rules div) { animation: bl-pop .6s var(--spring
   body:has(.bl-tabbar) .bl-chat > div { bottom: 160px !important; }
 }
 @media (prefers-reduced-motion: reduce) { body * { transition: none !important; animation: none !important; } }
+
+/* light mode: glowing blue hero band */
+html:not([data-theme="dark"]) .bl-hero-wrap::after {
+  background: radial-gradient(60% 60% at 80% 25%, rgba(125,200,255,.40), transparent 70%);
+}
+html:not([data-theme="dark"]) .bl-hero-wrap { border-radius: 0 0 36px 36px; box-shadow: 0 18px 50px rgba(20,70,170,.25); }
+
 `;
 
 export default function RootLayout({ children }) {
