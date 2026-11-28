@@ -18,6 +18,7 @@ export default async function HomePage() {
     supabase
       .from("books")
       .select("book_id, title, author, available_copies")
+      .is("archived_at", null)
       .order("date_added", { ascending: false })
       .limit(12),
     supabase.from("loans").select("due_date").eq("patron_id", session.patronId).is("return_date", null),

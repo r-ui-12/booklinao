@@ -47,6 +47,7 @@ export async function GET(req) {
     const { data } = await supabase
       .from("books")
       .select("book_id, title, author, accession_number, available_copies, total_copies")
+      .is("archived_at", null)
       .or(filters.join(","))
       .order("title", { ascending: true })
       .limit(8);

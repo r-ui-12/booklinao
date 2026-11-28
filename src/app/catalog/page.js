@@ -40,6 +40,7 @@ export default async function CatalogPage({ searchParams }) {
     const { data, count: c, error: e } = await supabase
       .from("books")
       .select("book_id, title, author, genre, available_copies, total_copies", { count: "exact" })
+      .is("archived_at", null)+
       .order("title", { ascending: true })
       .range(from, from + PAGE_SIZE - 1);
     books = data ?? [];
@@ -51,8 +52,8 @@ export default async function CatalogPage({ searchParams }) {
   let availableCount = 0;
   if (showHero) {
     const [{ data: recent }, { count: avail }] = await Promise.all([
-      supabase.from("books").select("book_id, title, author, available_copies").order("date_added", { ascending: false }).limit(12),
-      supabase.from("books").select("book_id", { count: "exact", head: true }).gt("available_copies", 0),
+      supabase.from("books").select("book_id, title, author, available_copies").order("date_added", { ascending: false }).limit(12).is("archived_at", null),
+      supabase.from("books").select("book_id", { count: "exact", head: true }).gt("available_copies", 0).is("archived_at", null),
     ]);
     floating = [...(recent ?? [])].sort(() => Math.random() - 0.5).slice(0, 6);
     availableCount = avail ?? 0;

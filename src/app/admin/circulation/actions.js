@@ -37,10 +37,10 @@ export async function checkoutBook(patronId, bookId) {
 
   const { data: book } = await supabase
     .from("books")
-    .select("book_id, title, available_copies")
+    .select("book_id, title, available_copies, archived_at")
     .eq("book_id", bookId)
     .maybeSingle();
-  if (!book) {
+  if (!book || book.archived_at) {
     return { ok: false, message: "That book was not found." };
   }
 

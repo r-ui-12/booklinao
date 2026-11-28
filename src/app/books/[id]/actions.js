@@ -26,10 +26,10 @@ export async function reserveBook(bookId, prevState, formData) {
 
   const { data: book } = await supabase
     .from("books")
-    .select("book_id, available_copies")
+    .select("book_id, available_copies, archived_at")
     .eq("book_id", bookId)
     .maybeSingle();
-  if (!book) {
+  if (!book || book.archived_at) {
     return { ok: false, message: "This book is no longer in the catalog." };
   }
 

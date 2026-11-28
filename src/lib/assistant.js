@@ -88,7 +88,7 @@ async function candidatePool(supabase, query) {
   const cols = "book_id, title, author, genre, description, available_copies";
 
   // Small catalog: the model can see every book, with the best search matches first.
-  const { data: all } = await supabase.from("books").select(cols).limit(41);
+  const { data: all } = await supabase.from("books").select(cols).limit(41).is("archived_at", null);
   if ((all?.length ?? 0) <= 40) {
     const rank = new Map(ranked.map((id, i) => [id, i]));
     return [...all].sort((a, b) => (rank.get(a.book_id) ?? 999) - (rank.get(b.book_id) ?? 999));
@@ -97,7 +97,7 @@ async function candidatePool(supabase, query) {
   // Large catalog: only the top search matches.
   const top = ranked.slice(0, 8);
   if (!top.length) return [];
-  const { data } = await supabase.from("books").select(cols).in("book_id", top);
+  const { data } = await supabase.from("books").select(cols).in("book_id", top).is("archived_at", null);
   const byId = Object.fromEntries((data ?? []).map((b) => [b.book_id, b]));
   return top.map((id) => byId[id]).filter(Boolean);
 }

@@ -19,16 +19,19 @@ export default async function BookDetailPage({ params }) {
 
   const { data: book, error } = await supabase
     .from("books")
-    .select("book_id, isbn, title, author, publisher, publication_year, genre, description, accession_number, total_copies, available_copies")
+    .select("book_id, isbn, title, author, publisher, publication_year, genre, description, accession_number, total_copies, available_copies, archived_at")
     .eq("book_id", id)
     .maybeSingle();
 
-  if (error || !book) notFound();
+  if (error || !book || book.archived_at) notFound();
 
   const available = book.available_copies > 0;
   const today = todayManila();
   const session = await getPatronSession();
-  const { data: similar } = await supabase.rpc("similar_books", { src: id, match_count: 4 });
+  const { data: similarRaw } = await supabase.rpc("similar_books", { src: id, match_count: 4 });
+  const { data: archRows } = await supabase.from("books").select("book_id").not("archived_at", "is", null);
+  const archSet = new Set((archRows ?? []).map((r) => r.book_id));
+  const similar = (similarRaw ?? []).filter((s) => !archSet.has(s.book_id));
 
   const [{ data: loans }, { count: waiting }] = await Promise.all([
     supabase

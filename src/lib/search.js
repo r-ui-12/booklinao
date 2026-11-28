@@ -73,13 +73,13 @@ async function aiPick(supabase, term, ranked) {
 
   const cols = "book_id, title, author, genre, description";
   let pool = [];
-  const { data: all } = await supabase.from("books").select(cols).order("title").limit(61);
+  const { data: all } = await supabase.from("books").select(cols).order("title").limit(61).is("archived_at", null);
   if ((all?.length ?? 0) <= 60) {
     pool = all ?? [];
   } else {
     const ids = ranked.slice(0, 40).map((b) => b.book_id);
     if (!ids.length) return [];
-    const { data } = await supabase.from("books").select(cols).in("book_id", ids);
+    const { data } = await supabase.from("books").select(cols).in("book_id", ids).is("archived_at", null);
     pool = data ?? [];
   }
   if (!pool.length) return [];
@@ -171,6 +171,8 @@ export async function searchBooks(supabase, term) {
     e.extraHits = extra.filter((w) => text.includes(w)).length;
   }
   for (const b of sim ?? []) entry(b).sim = b.similarity;
+    const { data: arch } = await supabase.from("books").select("book_id").not("archived_at", "is", null);
+  for (const a of arch ?? []) map.delete(a.book_id);
 
   const need = Math.min(2, core.length);
 
@@ -194,7 +196,7 @@ export async function searchBooks(supabase, term) {
     const byId = new Map(items.map((b) => [b.book_id, b]));
     const missing = picked.filter((id) => !byId.has(id));
     if (missing.length) {
-      const { data } = await supabase.from("books").select(SELECT).in("book_id", missing);
+      const { data } = await supabase.from("books").select(SELECT).in("book_id", missing).is("archived_at", null);
       for (const b of data ?? []) byId.set(b.book_id, b);
     }
     const first = picked.map((id) => byId.get(id)).filter(Boolean).map((b) => ({ ...b, via: "meaning" }));

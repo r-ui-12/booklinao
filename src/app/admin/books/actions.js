@@ -7,35 +7,7 @@ import { getSession } from "@/lib/session";
 import { indexMissing } from "@/lib/indexBooks";
 import { cleanIsbn } from "@/lib/isbn";
 
-export async function deleteBook(bookId, prevState, formData) {
-  const session = await getSession();
-  if (!session) {
-    return { ok: false, message: "Your session expired. Please sign in again." };
-  }
 
-  const supabase = supabaseServer();
-
-  const { count: active } = await supabase
-    .from("loans")
-    .select("loan_id", { count: "exact", head: true })
-    .eq("book_id", bookId)
-    .is("return_date", null);
-
-  if (active > 0) {
-    return { ok: false, message: `Can't delete: ${active} cop${active === 1 ? "y is" : "ies are"} currently borrowed.` };
-  }
-
-  const { error } = await supabase.from("books").delete().eq("book_id", bookId);
-  if (error) {
-    return {
-      ok: false,
-      message: `Could not delete (books with loan or reservation history can't be removed): ${error.message}`,
-    };
-  }
-
-  revalidatePath("/admin/books");
-  return { ok: true, message: "Deleted." };
-}
 
 export async function updateBook(bookId, prevState, formData) {
   const session = await getSession();
