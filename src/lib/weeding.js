@@ -1,0 +1,2 @@
+export const WEEDING = { UNUSED_DAYS: 730, MIN_AGE_DAYS: 365 }; // ask the librarian, then change
+export const ARCHIVE_REASONS = ["Low use", "Damaged / worn", "Outdated", "Duplicate copy", "Lost", "Other"];

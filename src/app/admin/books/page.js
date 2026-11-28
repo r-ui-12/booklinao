@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabaseServer";
-import DeleteButton from "./DeleteButton";
+import RowAction from "./RowAction";
+import { ARCHIVE_REASONS } from "@/lib/weeding";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ export default async function BooksPage({ searchParams }) {
   let query = supabaseServer()
     .from("books")
     .select("book_id, title, author, isbn, accession_number, total_copies, available_copies")
+    .is("archived_at", null)
     .order("date_added", { ascending: false })
     .limit(100);
 
@@ -24,9 +26,14 @@ export default async function BooksPage({ searchParams }) {
     <main className="mx-auto max-w-5xl p-6">
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Manage Books</h1>
-        <Link href="/admin/books/new" className="rounded bg-black px-4 py-2 text-sm font-semibold text-white">
-          + Add a Book
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/admin/books/archive" className="text-sm underline">
+            Archive &amp; weeding
+          </Link>
+          <Link href="/admin/books/new" className="rounded bg-black px-4 py-2 text-sm font-semibold text-white">
+            + Add a Book
+          </Link>
+        </div>
       </div>
 
       <form className="mb-4 flex gap-2">
@@ -70,7 +77,13 @@ export default async function BooksPage({ searchParams }) {
                 <td className="py-3 pr-4">{b.available_copies} / {b.total_copies}</td>
                 <td className="py-3 whitespace-nowrap">
                   <Link href={`/admin/books/${b.book_id}/edit`} className="mr-4 underline">Edit</Link>
-                  <DeleteButton bookId={b.book_id} title={b.title} />
+                  <RowAction
+                    kind="archive"
+                    bookId={b.book_id}
+                    label="Archive"
+                    reasons={ARCHIVE_REASONS}
+                    confirmText={`Archive "${b.title}"? It will be hidden from the public catalog and can be restored.`}
+                  />
                 </td>
               </tr>
             ))}
