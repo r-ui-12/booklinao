@@ -170,6 +170,12 @@ body :is(.bl-search button, .bl-search-light button, .bl-ptop-search button) {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.15), 0 4px 14px color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
+html:root:root body .bl-card { transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease; position: relative; }
+@media (hover: hover) {
+  html:root:root body .bl-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 22px 44px rgba(0,0,0,.22); z-index: 2; }
+}
+html:root:root body .bl-card:active { transform: translateY(-2px) scale(.99); }
+
 `;
 
 export default function RootLayout({ children }) {

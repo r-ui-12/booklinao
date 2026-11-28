@@ -53,7 +53,7 @@ export async function registerPatron(prevState, formData) {
 
   if (contact.startsWith("+63")) contact = "0" + contact.slice(3);
   if (!/^09\d{9}$/.test(contact)) {
-    return { ok: false, message: "Contact number must be a Philippine mobile number like 09171234567 (needed for SMS reminders)." };
+    return { ok: false, message: "Contact number must be a Philippine mobile number like 09171234567." };
   }
 
   const supabase = supabaseServer();
@@ -119,4 +119,41 @@ export async function resetPatronPassword(patronId, prevState, formData) {
 
   revalidatePath("/admin/patrons");
   return { ok: true, tempPassword };
+}
+
+export async function setPatronStatus(patronId, status) {
+  if (!(await getSession())) return { ok: false, message: "Your session expired. Please sign in again." };
+  if (!["Active", "Inactive"].includes(status)) return { ok: false, message: "Invalid status." };
+  const supabase = supabaseServer();
+
+  if (status === "Inactive") {
+    const { count: loans } = await supabase.from("loans").select("loan_id", { count: "exact", head: true }).eq("patron_id", patronId).is("return_date", null);
+    if (loans > 0) return { ok: false, message: "Can't deactivate: this patron still has borrowed books." };
+    const { count: holds } = await supabase.from("reservations").select("reservation_id", { count: "exact", head: true }).eq("patron_id", patronId).in("status", ["Waiting", "Ready"]);
+    if (holds > 0) return { ok: false, message: "Can't deactivate: this patron has active reservations." };
+  }
+
+  const { error } = await supabase.from("patrons").update({ status }).eq("patron_id", patronId);
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/admin/patrons");
+  return { ok: true };
+}
+
+export async function deletePatron(patronId) {
+  if (!(await getSession())) return { ok: false, message: "Your session expired. Please sign in again." };
+  const supabase = supabaseServer();
+
+  const { data: p } = await supabase.from("patrons").select("status").eq("patron_id", patronId).maybeSingle();
+  if (!p) return { ok: false, message: "This patron no longer exists." };
+  if (p.status === "Active") return { ok: false, message: "Deactivate the account first." };
+
+  const { count: history } = await supabase.from("loans").select("loan_id", { count: "exact", head: true }).eq("patron_id", patronId);
+  if (history > 0) return { ok: false, message: "This patron has loan history. Keep the account deactivated so reports stay accurate." };
+
+  await supabase.from("reservations").delete().eq("patron_id", patronId);
+  await supabase.from("sms_log").delete().eq("patron_id", patronId);
+  const { error } = await supabase.from("patrons").delete().eq("patron_id", patronId);
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/admin/patrons");
+  return { ok: true };
 }

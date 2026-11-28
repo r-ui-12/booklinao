@@ -11,12 +11,16 @@ const FALLBACKS = (process.env.GEMINI_FALLBACK_MODELS || "gemini-flash-latest,ge
   .filter(Boolean);
 const RETRYABLE = new Set([429, 500, 502, 503, 504]);
 
-const PROMPT = `This is a photo of a page from a library accession register (a handwritten or printed list of books).
-Extract every book entry as an object with: accession (the accession or serial number), title, author, year (publication year or date).
+const PROMPT = `This is a photo of a page from a library accession register (a handwritten or printed ledger of books). Each row is one book.
+The columns are: Number (accession number), Date Received, Class, Author, Title of Book, Edition, Volumes, Pages, Source of Fund, Cost Price, Publisher, Year, Remarks.
+Extract every row as an object with: accession, date_received, call_class, author, title, edition, volumes, pages, source_of_fund, cost_price, publisher, year, remarks.
 Rules:
-- Read exactly what is written. Do not guess or invent. If a field is missing or unreadable, use an empty string.
-- Keep the order of the rows as they appear on the page.
-- Ignore headings, page numbers, and stamps.
+- Read exactly what is written. Do not guess or invent. If a field is empty or unreadable, use an empty string.
+- date_received must be written as YYYY-MM-DD. If the register shows a ditto mark (-do-, do, or ditto), use the date from the row above. If the year of the date is missing, leave it empty.
+- cost_price: copy as written, for example 250.00 or N/P.
+- volumes and pages: digits only.
+- year is the publication year (4 digits), not the date received.
+- Keep the order of the rows as they appear. Ignore headings, page numbers and stamps.
 Return only a JSON array.`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,11 +35,20 @@ function payload(parts, thinking) {
         type: "ARRAY",
         items: {
           type: "OBJECT",
-          properties: {
+            properties: {
             accession: { type: "STRING" },
+            date_received: { type: "STRING" },
+            call_class: { type: "STRING" },
             title: { type: "STRING" },
             author: { type: "STRING" },
+            edition: { type: "STRING" },
+            volumes: { type: "STRING" },
+            pages: { type: "STRING" },
+            source_of_fund: { type: "STRING" },
+            cost_price: { type: "STRING" },
+            publisher: { type: "STRING" },
             year: { type: "STRING" },
+            remarks: { type: "STRING" },
           },
           required: ["title", "author"],
         },
@@ -122,11 +135,20 @@ export async function POST(req) {
     if (out.rows) {
       const clean = (v, n) => String(v ?? "").trim().slice(0, n);
       const rows = (Array.isArray(out.rows) ? out.rows : [])
-        .map((r) => ({
+          .map((r) => ({
           accession: clean(r.accession, 40),
+          date_received: /^\d{4}-\d{2}-\d{2}$/.test(String(r.date_received ?? "").trim()) ? String(r.date_received).trim() : "",
+          call_class: clean(r.call_class, 40),
           title: clean(r.title, 300),
           author: clean(r.author, 200),
+          edition: clean(r.edition, 60),
+          volumes: (String(r.volumes ?? "").match(/\d+/) ?? [""])[0],
+          pages: (String(r.pages ?? "").match(/\d+/) ?? [""])[0],
+          source_of_fund: clean(r.source_of_fund, 80),
+          cost_price: clean(r.cost_price, 40),
+          publisher: clean(r.publisher, 200),
           year: (String(r.year ?? "").match(/\b(1[5-9]\d\d|20\d\d)\b/) ?? [""])[0],
+          remarks: clean(r.remarks, 300),
         }))
         .filter((r) => r.title || r.author)
         .slice(0, 100);

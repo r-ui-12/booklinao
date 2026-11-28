@@ -7,7 +7,7 @@ const input = "w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 tex
 
 async function prepareImage(file) {
   const bmp = await createImageBitmap(file);
-  const scale = Math.min(2, Math.max(0.5, 1800 / Math.max(bmp.width, bmp.height)));
+  const scale = Math.min(2, Math.max(0.5, 2600 / Math.max(bmp.width, bmp.height)));
   const w = Math.round(bmp.width * scale);
   const h = Math.round(bmp.height * scale);
   const canvas = document.createElement("canvas");

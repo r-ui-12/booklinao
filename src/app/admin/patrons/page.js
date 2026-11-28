@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabaseServer";
 import ResetPasswordButton from "./ResetPasswordButton";
+import PatronStatusActions from "./PatronStatusActions";
 
 export const dynamic = "force-dynamic";
 
@@ -57,12 +58,13 @@ export default async function PatronsPage({ searchParams }) {
               <th className="py-2 pr-4">ID type</th>
               <th className="py-2 pr-4">Registered</th>
               <th className="py-2 pr-4">Online account</th>
+              <th className="py-2 pr-4">Status</th>
               <th className="py-2"></th>
             </tr>
           </thead>
           <tbody>
             {patrons?.length === 0 && (
-              <tr><td colSpan="7" className="py-6 text-gray-500">No patrons found.</td></tr>
+              <tr><td colSpan="8" className="py-6 text-gray-500">No patrons found.</td></tr>
             )}
             {patrons?.map((p) => (
               <tr key={p.patron_id} className="border-b border-gray-200 align-top">
@@ -78,8 +80,14 @@ export default async function PatronsPage({ searchParams }) {
                     <span className="font-semibold text-red-600">No password yet</span>
                   )}
                 </td>
+                <td className="py-3 pr-4">
+                  {p.status === "Active" ? <span className="text-green-700">Active</span> : <span className="font-semibold text-red-600">{p.status}</span>}
+                </td>
                 <td className="py-3">
-                  <ResetPasswordButton patronId={p.patron_id} name={p.full_name} />
+                  <div className="flex flex-col gap-1">
+                    <ResetPasswordButton patronId={p.patron_id} name={p.full_name} />
+                    <PatronStatusActions patronId={p.patron_id} name={p.full_name} status={p.status} />
+                  </div>
                 </td>
               </tr>
             ))}
