@@ -18,6 +18,8 @@ export async function addBook(prevState, formData) {
   const isbn = cleanIsbn(get("isbn"));
   const copies = parseInt(get("total_copies"), 10);
   const year = parseInt(get("publication_year"), 10);
+  const volumes = parseInt(get("volumes"), 10);
+  const pages = parseInt(get("pages"), 10);
 
   if (!title || !author) {
     return { ok: false, message: "Title and author are required." };
@@ -48,6 +50,14 @@ export async function addBook(prevState, formData) {
     genre: get("genre") || null,
     description: get("description") || null,
     accession_number: get("accession_number") || null,
+    date_received: get("date_received") || null,
+    call_class: get("call_class") || null,
+    edition: get("edition") || null,
+    volumes: Number.isInteger(volumes) ? volumes : null,
+    pages: Number.isInteger(pages) ? pages : null,
+    source_of_fund: get("source_of_fund") || null,
+    cost_price: get("cost_price") || null,
+    remarks: get("remarks") || null,
     total_copies: copies,
     available_copies: copies,
     status: "Available",

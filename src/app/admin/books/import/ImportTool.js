@@ -218,23 +218,41 @@ export default function ImportTool() {
         <div className="rounded-2xl border border-gray-200 p-4">
           <p className="mb-2 text-sm font-semibold">3. Check each row, then import ({rows.length})</p>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+                        <table className="w-full min-w-[1300px] text-left text-sm">
               <thead>
                 <tr className="text-xs uppercase text-gray-500">
                   <th className="pr-2">Accession #</th>
+                  <th className="pr-2">Date received</th>
+                  <th className="pr-2">Class</th>
                   <th className="pr-2">Title</th>
                   <th className="pr-2">Author</th>
+                  <th className="pr-2">Edition</th>
+                  <th className="pr-2">Vol.</th>
+                  <th className="pr-2">Pages</th>
+                  <th className="pr-2">Source</th>
+                  <th className="pr-2">Cost</th>
+                  <th className="pr-2">Publisher</th>
                   <th className="pr-2">Year</th>
+                  <th className="pr-2">Remarks</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={i}>
-                    <td className="py-1 pr-2"><input className={input} value={r.accession} onChange={edit(i, "accession")} /></td>
-                    <td className="py-1 pr-2"><input className={input} value={r.title} onChange={edit(i, "title")} /></td>
-                    <td className="py-1 pr-2"><input className={input} value={r.author} onChange={edit(i, "author")} /></td>
-                    <td className="py-1 pr-2"><input className={input} value={r.year} onChange={edit(i, "year")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.accession ?? ""} onChange={edit(i, "accession")} /></td>
+                    <td className="py-1 pr-2"><input className={input} placeholder="YYYY-MM-DD" value={r.date_received ?? ""} onChange={edit(i, "date_received")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.call_class ?? ""} onChange={edit(i, "call_class")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.title ?? ""} onChange={edit(i, "title")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.author ?? ""} onChange={edit(i, "author")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.edition ?? ""} onChange={edit(i, "edition")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.volumes ?? ""} onChange={edit(i, "volumes")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.pages ?? ""} onChange={edit(i, "pages")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.source_of_fund ?? ""} onChange={edit(i, "source_of_fund")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.cost_price ?? ""} onChange={edit(i, "cost_price")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.publisher ?? ""} onChange={edit(i, "publisher")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.year ?? ""} onChange={edit(i, "year")} /></td>
+                    <td className="py-1 pr-2"><input className={input} value={r.remarks ?? ""} onChange={edit(i, "remarks")} /></td>
                     <td className="py-1">
                       <button onClick={() => setRows((rs) => rs.filter((_, idx) => idx !== i))} className="text-red-600 underline">
                         Remove

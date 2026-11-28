@@ -10,7 +10,7 @@ export default async function EditBookPage({ params }) {
 
   const { data: book } = await supabaseServer()
     .from("books")
-    .select("book_id, isbn, title, author, publisher, publication_year, genre, description, accession_number, total_copies")
+    .select("book_id, isbn, title, author, publisher, publication_year, genre, description, accession_number, total_copies, date_received, call_class, edition, volumes, pages, source_of_fund, cost_price, remarks")
     .eq("book_id", id)
     .maybeSingle();
 

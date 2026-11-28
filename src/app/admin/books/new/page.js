@@ -6,6 +6,8 @@ import { addBook } from "./actions";
 const empty = {
   isbn: "", title: "", author: "", publisher: "", publication_year: "",
   genre: "", description: "", accession_number: "", total_copies: "1",
+  date_received: "", call_class: "", edition: "", volumes: "", pages: "",
+  source_of_fund: "", cost_price: "", remarks: "",
 };
 
 const input =
@@ -96,6 +98,17 @@ export default function AddBookPage() {
           {lookupMsg && <p className="mt-1 text-xs text-gray-600">{lookupMsg}</p>}
         </div>
 
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={label}>Accession number</label>
+            <input name="accession_number" value={form.accession_number} onChange={set("accession_number")} className={input} />
+          </div>
+          <div>
+            <label className={label}>Date received</label>
+            <input name="date_received" type="date" value={form.date_received} onChange={set("date_received")} className={input} />
+          </div>
+        </div>
+
         <div>
           <label className={label}>Title *</label>
           <input name="title" value={form.title} onChange={set("title")} className={input} required />
@@ -107,29 +120,60 @@ export default function AddBookPage() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
+            <label className={label}>Class</label>
+            <input name="call_class" value={form.call_class} onChange={set("call_class")} className={input} />
+          </div>
+          <div>
+            <label className={label}>Genre</label>
+            <input name="genre" value={form.genre} onChange={set("genre")} className={input} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4">
+          <div>
+            <label className={label}>Edition</label>
+            <input name="edition" value={form.edition} onChange={set("edition")} className={input} />
+          </div>
+          <div>
+            <label className={label}>Volumes</label>
+            <input name="volumes" type="number" min="1" value={form.volumes} onChange={set("volumes")} className={input} />
+          </div>
+          <div>
+            <label className={label}>Pages</label>
+            <input name="pages" type="number" min="1" value={form.pages} onChange={set("pages")} className={input} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
             <label className={label}>Publisher</label>
             <input name="publisher" value={form.publisher} onChange={set("publisher")} className={input} />
           </div>
           <div>
-            <label className={label}>Publication year</label>
+            <label className={label}>Year</label>
             <input name="publication_year" type="number" value={form.publication_year} onChange={set("publication_year")} className={input} />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={label}>Genre</label>
-            <input name="genre" value={form.genre} onChange={set("genre")} className={input} />
+            <label className={label}>Source of fund</label>
+            <input name="source_of_fund" value={form.source_of_fund} onChange={set("source_of_fund")} placeholder="e.g. PPL" className={input} />
           </div>
           <div>
-            <label className={label}>Accession number</label>
-            <input name="accession_number" value={form.accession_number} onChange={set("accession_number")} className={input} />
+            <label className={label}>Cost price</label>
+            <input name="cost_price" value={form.cost_price} onChange={set("cost_price")} placeholder="e.g. 250.00 or N/P" className={input} />
           </div>
         </div>
 
         <div>
           <label className={label}>Description</label>
           <textarea name="description" rows={4} value={form.description} onChange={set("description")} className={input} />
+        </div>
+
+        <div>
+          <label className={label}>Remarks</label>
+          <textarea name="remarks" rows={2} value={form.remarks} onChange={set("remarks")} className={input} />
         </div>
 
         <div className="w-32">

@@ -12,12 +12,27 @@ export async function importBooks(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return { ok: false, message: "No rows to import." };
   if (rows.length > 100) return { ok: false, message: "Import at most 100 rows at a time." };
 
+    const txt = (v, n) => String(v ?? "").trim().slice(0, n);
+  const num = (v) => {
+    const n = parseInt(v, 10);
+    return Number.isInteger(n) && n > 0 ? n : null;
+  };
+
   const clean = rows
     .map((r) => ({
-      accession: String(r.accession ?? "").trim().slice(0, 40),
-      title: String(r.title ?? "").trim().slice(0, 300),
-      author: String(r.author ?? "").trim().slice(0, 200),
+      accession: txt(r.accession, 40),
+      title: txt(r.title, 300),
+      author: txt(r.author, 200),
       year: parseInt(r.year, 10),
+      date_received: /^\d{4}-\d{2}-\d{2}$/.test(txt(r.date_received, 10)) ? txt(r.date_received, 10) : null,
+      call_class: txt(r.call_class, 40) || null,
+      edition: txt(r.edition, 60) || null,
+      volumes: num(r.volumes),
+      pages: num(r.pages),
+      source_of_fund: txt(r.source_of_fund, 80) || null,
+      cost_price: txt(r.cost_price, 40) || null,
+      publisher: txt(r.publisher, 200) || null,
+      remarks: txt(r.remarks, 300) || null,
     }))
     .filter((r) => r.title && r.author);
 
@@ -53,6 +68,15 @@ export async function importBooks(rows) {
       author: r.author,
       accession_number: r.accession || null,
       publication_year: Number.isInteger(r.year) ? r.year : null,
+      date_received: r.date_received,
+      call_class: r.call_class,
+      edition: r.edition,
+      volumes: r.volumes,
+      pages: r.pages,
+      source_of_fund: r.source_of_fund,
+      cost_price: r.cost_price,
+      publisher: r.publisher,
+      remarks: r.remarks,
       total_copies: 1,
       available_copies: 1,
       status: "Available",
