@@ -103,10 +103,7 @@ body .bl-card {
 }
 body .bl-cover { border-radius: 0; }
 body .bl-step { position: relative; overflow: hidden; border-radius: 24px; }
-body .bl-step::after {
-  content: ""; position: absolute; right: -36px; top: -36px; width: 130px; height: 130px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--primary) 55%, transparent), transparent 70%);
-}
+
 body :is(.bl-ptop, .bl-vtop, .bl-top) { border-bottom-color: var(--glass-border); }
 body .bl-pside, body .bl-side {
   background: var(--side-bg);
@@ -114,7 +111,7 @@ body .bl-pside, body .bl-side {
 }
 
 /* Glossy gradient buttons */
-body :is(.bl-cta, .bl-btn-primary, .bl-search button, .bl-search-light button, .bl-gchat-form button, .bl-ptop-search button, .bl-tabbar .bl-tab-cta svg) {
+body :is(.bl-cta, .bl-btn-primary, .bl-gchat-form button, .bl-tabbar .bl-tab-cta svg) {
   background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 78%, #fff) 0%, var(--primary) 52%, color-mix(in srgb, var(--primary) 84%, #000) 100%);
   color: var(--on-primary); border: 1px solid rgba(255,255,255,.35);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 6px rgba(0,0,0,.14), 0 8px 20px color-mix(in srgb, var(--primary) 42%, transparent);
@@ -163,6 +160,15 @@ html:not([data-theme="dark"]) .bl-hero-wrap::after {
   background: radial-gradient(60% 60% at 80% 25%, rgba(125,200,255,.40), transparent 70%);
 }
 html:not([data-theme="dark"]) .bl-hero-wrap { border-radius: 0 0 36px 36px; box-shadow: 0 18px 50px rgba(20,70,170,.25); }
+
+/* frosted glass search buttons */
+body :is(.bl-search button, .bl-search-light button, .bl-ptop-search button) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 30%, transparent), color-mix(in srgb, var(--primary) 12%, transparent));
+  color: var(--primary); font-weight: 700;
+  -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.15), 0 4px 14px color-mix(in srgb, var(--primary) 18%, transparent);
+}
 
 `;
 
