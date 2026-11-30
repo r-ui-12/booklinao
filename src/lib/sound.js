@@ -1,96 +1,53 @@
-let ctx = null;
-let roomIn = null;
-let muted = false;
-let loaded = false;
-
+let ctx = null, muted = false, loaded = false;
 function loadPref() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  try {
-    muted = localStorage.getItem("booklinao-muted") === "true";
-  } catch {}
+  try { muted = localStorage.getItem("booklinao-muted") === "true"; } catch {}
 }
-
 function getCtx() {
   if (typeof window === "undefined") return null;
-  if (!ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    ctx = new AC();
-
-    roomIn = ctx.createGain();
-    roomIn.gain.value = 1;
-
-    const wet = ctx.createGain();
-    wet.gain.value = 0.4;
-    wet.connect(ctx.destination);
-
-    [[0.21, 500, 0.33], [0.34, 340, 0.28]].forEach(([time, cutoff, fbAmt]) => {
-      const delay = ctx.createDelay(2);
-      delay.delayTime.value = time;
-      const darken = ctx.createBiquadFilter();
-      darken.type = "lowpass";
-      darken.frequency.value = cutoff;
-      const fb = ctx.createGain();
-      fb.gain.value = fbAmt;
-
-      roomIn.connect(delay);
-      delay.connect(darken);
-      darken.connect(fb);
-      fb.connect(delay);
-      darken.connect(wet);
-    });
-  }
+  if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC(); }
   if (ctx.state === "suspended") ctx.resume();
   return ctx;
 }
-
-function pad(freq, duration, startGain = 0.28, detune = 2) {
+// soft rounded tone: sine, low-passed, quick attack, smooth decay
+function tone(freq, dur = 0.16, vol = 0.12, { to = null, delay = 0, cut = 900 } = {}) {
   try {
-    const c = getCtx();
-    if (!c) return;
-    const now = c.currentTime;
-
-    [{ d: 0, g: 1 }, { d: detune, g: 0.5 }, { d: -detune, g: 0.5 }].forEach(({ d, g }) => {
-      const osc = c.createOscillator();
-      const gain = c.createGain();
-      const filt = c.createBiquadFilter();
-
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      osc.detune.setValueAtTime(d, now);
-
-      filt.type = "lowpass";
-      filt.frequency.value = 550;
-      filt.Q.value = 0.3;
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(startGain * g, now + 0.15);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      osc.connect(filt);
-      filt.connect(gain);
-      gain.connect(c.destination);
-      gain.connect(roomIn);
-
-      osc.start(now);
-      osc.stop(now + duration + 0.6);
-    });
+    const c = getCtx(); if (!c) return;
+    const t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+    o.type = "sine"; o.frequency.setValueAtTime(freq, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    f.type = "lowpass"; f.frequency.value = cut;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); f.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.05);
   } catch {}
 }
+const play = (fn) => { loadPref(); if (!muted) fn(); };
 
 export const SoundFX = {
-  click: () => { loadPref(); if (!muted) pad(261, 0.7, 0.28, 2); },
-  hover: () => { loadPref(); if (!muted) pad(293.7, 0.55, 0.16, 2); },
-  success: () => {
-    loadPref();
-    if (!muted) { pad(261, 0.8, 0.3); setTimeout(() => pad(392, 1.0, 0.28), 160); }
+  tap:     () => play(() => tone(330, 0.12, 0.11, { to: 260 })),                    // soft pop
+  nav:     () => play(() => { tone(262, 0.12, 0.09); tone(330, 0.14, 0.09, { delay: 0.07 }); }), // two-note step up
+  primary: () => play(() => { tone(294, 0.16, 0.11); tone(440, 0.22, 0.10, { delay: 0.08 }); }), // gentle chime
+  toggle:  () => play(() => tone(220, 0.1, 0.1, { to: 300 })),                      // low blip
+  card:    () => play(() => tone(247, 0.18, 0.09, { to: 370 })),                    // rising bloop
+  hover:   () => play(() => tone(392, 0.07, 0.035)),                                // barely there
+  success: () => play(() => { tone(262, 0.18, 0.11); tone(330, 0.18, 0.1, { delay: 0.1 }); tone(392, 0.3, 0.1, { delay: 0.2 }); }),
+  error:   () => play(() => tone(196, 0.28, 0.1, { to: 150 })),
+  click() { this.tap(); },
+  forElement(el) {
+    if (el.matches('[type="submit"], .bl-cta, .bl-search button')) return this.primary();
+    if (el.matches(".bl-icon-btn, .bl-fab, .bl-chip, [role='switch']")) return this.toggle();
+    if (el.closest(".bl-card")) return this.card();
+    if (el.tagName === "A") return this.nav();
+    return this.tap();
   },
-  error: () => { loadPref(); if (!muted) pad(174.6, 0.8, 0.28); },
   isMuted: () => { loadPref(); return muted; },
   setMuted: (val) => {
-    loadPref();
-    muted = val;
+    loadPref(); muted = val;
     try { localStorage.setItem("booklinao-muted", String(val)); } catch {}
   },
 };

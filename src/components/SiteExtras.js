@@ -20,7 +20,8 @@ export default function SiteExtras() {
     if (isAdmin) return;
 
     const onClick = (e) => {
-      if (e.target.closest("a, button, [role='button']")) SoundFX.click();
+      const el = e.target.closest("a, button, [role='button']");
+      if (el) SoundFX.forElement(el);
     };
     const onOver = (e) => {
       const el = e.target.closest(".bl-btn, .bl-cta");

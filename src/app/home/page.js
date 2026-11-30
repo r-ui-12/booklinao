@@ -53,8 +53,10 @@ export default async function HomePage() {
             </p>
 
             <form action="/catalog" className="bl-search">
-              <input name="q" placeholder="Try: a story about grief and healing" />
-              <button type="submit">Search</button>
+              <input name="q" placeholder="Search by topic, title or feeling" />
+              <button type="submit" className="bl-search-go" aria-label="Search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              </button>
             </form>
 
             <div className="bl-stats">

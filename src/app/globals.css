@@ -651,3 +651,51 @@ html:not([data-theme="dark"]) .bl-hero-wrap::after {
 .bl-chip { flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .bl-chip:hover { border-color: var(--primary); color: var(--primary); }
 .bl-chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+/* hero grid: covers the whole hero, edges dissolve */
+html:root:root .bl-float-stage::before, html:root:root .bl-float-stage::after { background-image: none !important; }
+html:root:root .bl-hero-wrap::before {
+  content: ""; display: block !important; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.38) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.38) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 0%, rgba(0,0,0,.55) 45%, transparent 88%);
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 0%, rgba(0,0,0,.55) 45%, transparent 88%);
+}
+html[data-theme="dark"] .bl-hero-wrap::before {
+  background-image:
+    linear-gradient(rgba(120,170,255,.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,170,255,.16) 1px, transparent 1px);
+}
+
+/* landing cards: same as PC on mobile */
+html:root:root body .bl-greet-card {
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.28); color: #fff;
+  opacity: 1; filter: none; -webkit-tap-highlight-color: transparent;
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+}
+html:root:root body .bl-greet-card strong { color: #fff; }
+html:root:root body .bl-greet-card span { color: #c9d8f5; }
+
+html:root:root body .bl-search { border: 0; box-shadow: inset 0 1px 1px rgba(255,255,255,.8), 0 10px 30px rgba(20,70,170,.18); }
+html:root:root body .bl-search button.bl-search-go {
+  width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; color: #fff;
+  background: radial-gradient(120% 90% at 30% 12%, rgba(255,255,255,.85), rgba(255,255,255,0) 55%),
+              linear-gradient(180deg, color-mix(in srgb, var(--primary) 55%, #fff), var(--primary));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.9), inset 0 -6px 12px rgba(0,0,0,.12),
+              0 8px 20px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+.bl-search-go svg { width: 20px; height: 20px; }
+
+/* bouncier buttons everywhere */
+html:root:root body :is(.bl-btn,.bl-cta,.bl-icon-btn,.bl-search button,.bl-search-light button,.bl-gchat-form button,
+  .bl-ptop-search button,.bl-gchat-chips button,.bl-greet-card,.bl-tabbar a,.bl-tabbar button,.bl-backbtn,.bl-chip,
+  .bl-pager a,.bl-vnav a,.bl-fab) {
+  transition: transform .6s cubic-bezier(.34,1.9,.5,1), box-shadow .3s ease, background .25s ease;
+}
+html:root:root body :is(.bl-btn,.bl-cta,.bl-icon-btn,.bl-search button,.bl-search-light button,.bl-gchat-form button,
+  .bl-ptop-search button,.bl-gchat-chips button,.bl-backbtn,.bl-chip,.bl-fab):hover { transform: scale(1.1) translateY(-2px); }
+html:root:root body :is(.bl-btn,.bl-cta,.bl-icon-btn,.bl-search button,.bl-search-light button,.bl-gchat-form button,
+  .bl-ptop-search button,.bl-gchat-chips button,.bl-greet-card,.bl-tabbar a,.bl-tabbar button,.bl-backbtn,.bl-chip,
+  .bl-pager a,.bl-vnav a,.bl-fab):active { transform: scale(.86); transition-duration: .1s; }
