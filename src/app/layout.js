@@ -138,7 +138,7 @@ body :is(.bl-btn, .bl-cta, .bl-icon-btn, .bl-search button, .bl-search-light but
   body .bl-step:hover, body .bl-greet-card:hover { transform: translateY(-5px) scale(1.015); }
 }
 @keyframes bl-pop { from { opacity: 0; transform: scale(.94) translateY(12px); } to { opacity: 1; transform: none; } }
-body :is(.bl-card, .bl-step, .bl-rules div) { animation: bl-pop .6s var(--spring) both; }
+body :is(.bl-card, .bl-step, .bl-rules div) { animation: bl-pop .6s var(--spring) backwards; }
 
 /* Phones: floating glass tab bar */
 @media (max-width: 960px) {
