@@ -6,6 +6,7 @@ import { supabaseServer } from "@/lib/supabaseServer";
 import { getSession } from "@/lib/session";
 import { indexMissing } from "@/lib/indexBooks";
 import { cleanIsbn } from "@/lib/isbn";
+import { cleanSections } from "@/lib/sections";
 
 
 
@@ -36,7 +37,7 @@ export async function updateBook(bookId, prevState, formData) {
 
   const { data: current } = await supabase
     .from("books")
-    .select("total_copies, available_copies")
+    .select("total_copies, available_copies, sections, sections_source")
     .eq("book_id", bookId)
     .maybeSingle();
 
@@ -80,6 +81,12 @@ export async function updateBook(bookId, prevState, formData) {
       source_of_fund: get("source_of_fund") || null,
       cost_price: get("cost_price") || null,
       remarks: get("remarks") || null,
+      sections: cleanSections(formData.getAll("sections")),
+      sections_source:
+        JSON.stringify([...cleanSections(formData.getAll("sections"))].sort()) ===
+        JSON.stringify([...(current.sections ?? [])].sort())
+          ? current.sections_source
+          : "staff",
       total_copies: copies,
       available_copies: copies - out,
       search_embedding: null,

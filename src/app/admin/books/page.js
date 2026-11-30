@@ -2,28 +2,42 @@ import Link from "next/link";
 import { supabaseServer } from "@/lib/supabaseServer";
 import RowAction from "./RowAction";
 import BulkBar from "./BulkBar";
+import SectionFilter from "./SectionFilter";
+import TagPanel from "./TagPanel";
 import { ARCHIVE_REASONS } from "@/lib/weeding";
 import { SECTIONS } from "@/lib/sections";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export default async function BooksPage({ searchParams }) {
   const { q = "", section = "" } = await searchParams;
   const term = q.replace(/[,()%]/g, " ").trim();
+  const supabase = supabaseServer();
 
-  let query = supabaseServer()
+  let query = supabase
     .from("books")
-    .select("book_id, title, author, isbn, accession_number, sections, total_copies, available_copies")
+    .select("book_id, title, author, isbn, accession_number, sections, sections_source, total_copies, available_copies")
     .is("archived_at", null)
     .order("date_added", { ascending: false })
     .limit(200);
 
-  if (SECTIONS.includes(section)) query = query.contains("sections", [section]);
+  if (section === "_ai") query = query.eq("sections_source", "ai");
+  else if (section === "_untagged") query = query.eq("sections_source", "default");
+  else if (SECTIONS.includes(section)) query = query.contains("sections", [section]);
+
   if (term) {
     query = query.or(`title.ilike.%${term}%,author.ilike.%${term}%,isbn.ilike.%${term}%,accession_number.ilike.%${term}%`);
   }
 
-  const { data: books, error } = await query;
+  const [{ data: books, error }, { count: untagged }] = await Promise.all([
+    query,
+    supabase
+      .from("books")
+      .select("book_id", { count: "exact", head: true })
+      .eq("sections_source", "default")
+      .is("archived_at", null),
+  ]);
 
   return (
     <main className="mx-auto max-w-5xl p-6">
@@ -39,6 +53,8 @@ export default async function BooksPage({ searchParams }) {
         </div>
       </div>
 
+      {untagged > 0 && <TagPanel untagged={untagged} />}
+
       <form className="mb-4 flex flex-wrap gap-2">
         <input
           key={q}
@@ -47,10 +63,8 @@ export default async function BooksPage({ searchParams }) {
           placeholder="Search title, author, ISBN, or accession number"
           className="min-w-[220px] flex-1 rounded border border-gray-300 px-3 py-2 text-sm text-black bg-white"
         />
-        <select key={section} name="section" defaultValue={section} className="rounded border border-gray-300 bg-white px-3 py-2 text-sm text-black">
-          <option value="">All sections</option>
-          {SECTIONS.map((s) => <option key={s}>{s}</option>)}
-        </select>
+        <SectionFilter section={section} />
+        <input type="hidden" name="section" value={section} readOnly />
         <button className="rounded border border-gray-300 px-4 py-2 text-sm font-semibold">Search</button>
       </form>
 
@@ -86,7 +100,16 @@ export default async function BooksPage({ searchParams }) {
                 </td>
                 <td className="py-3 pr-4 font-medium">{b.title}</td>
                 <td className="py-3 pr-4">{b.author}</td>
-                <td className="py-3 pr-4">{(b.sections ?? []).join(", ")}</td>
+                <td className="py-3 pr-4">
+                  {b.sections_source === "default" ? (
+                    <span className="text-gray-400">not tagged</span>
+                  ) : (
+                    (b.sections ?? []).join(", ")
+                  )}
+                  {b.sections_source === "ai" && (
+                    <span className="ml-1.5 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-700">AI</span>
+                  )}
+                </td>
                 <td className="py-3 pr-4">{b.accession_number || "—"}</td>
                 <td className="py-3 pr-4">{b.available_copies} / {b.total_copies}</td>
                 <td className="py-3 whitespace-nowrap">

@@ -78,6 +78,7 @@ export async function importBooks(rows, sections) {
       cost_price: r.cost_price,
       publisher: r.publisher,
       sections: cleanSections(sections),
+      sections_source: JSON.stringify(cleanSections(sections)) === '["General circulation"]' ? "default" : "staff",
       remarks: r.remarks,
       total_copies: 1,
       available_copies: 1,
