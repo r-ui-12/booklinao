@@ -176,6 +176,31 @@ html:root:root body .bl-card { transition: transform .35s cubic-bezier(.34,1.56,
 }
 html:root:root body .bl-card:active { transform: translateY(-2px) scale(.99); }
 
+/* ---- slim glass scrollbar for the catalog chips + page ---- */
+html:root:root body .bl-chips {
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--primary) 70%, transparent) transparent;
+  padding-bottom: 14px; scroll-behavior: smooth; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 48px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 48px), transparent 100%);
+}
+html:root:root body .bl-chips::-webkit-scrollbar { height: 8px; }
+html:root:root body .bl-chips::-webkit-scrollbar-track {
+  margin: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, transparent);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.18);
+}
+html:root:root body .bl-chips::-webkit-scrollbar-thumb {
+  border-radius: 999px; border: 1px solid rgba(255,255,255,.45);
+  background: linear-gradient(180deg, rgba(255,255,255,.55), color-mix(in srgb, var(--primary) 75%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 8px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+html:root:root body .bl-chips::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #fff, var(--primary)); }
+html:root:root body .bl-chips::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--primary) 55%, transparent) transparent; }
+html::-webkit-scrollbar { width: 10px; }
+html::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb { border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; background-color: color-mix(in srgb, var(--primary) 50%, transparent); }
+html::-webkit-scrollbar-thumb:hover { background-color: var(--primary); }
+
 `;
 
 export default function RootLayout({ children }) {

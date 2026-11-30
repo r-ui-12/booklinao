@@ -657,16 +657,16 @@ html:root:root .bl-float-stage::before, html:root:root .bl-float-stage::after { 
 html:root:root .bl-hero-wrap::before {
   content: ""; display: block !important; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background-image:
-    linear-gradient(rgba(255,255,255,.38) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.38) 1px, transparent 1px);
-  background-size: 46px 46px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 0%, rgba(0,0,0,.55) 45%, transparent 88%);
-  mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 0%, rgba(0,0,0,.55) 45%, transparent 88%);
+    linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+  background-size: 7px 7px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
 }
 html[data-theme="dark"] .bl-hero-wrap::before {
   background-image:
-    linear-gradient(rgba(120,170,255,.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(120,170,255,.16) 1px, transparent 1px);
+    linear-gradient(rgba(140,180,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140,180,255,.07) 1px, transparent 1px);
 }
 
 /* landing cards: same as PC on mobile */
