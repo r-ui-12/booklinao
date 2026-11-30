@@ -8,19 +8,52 @@ import { describeBooks } from "@/lib/describeBooks";
 
 const BATCH = 15;
 
-async function googleDescription(isbn) {
+const clean = (raw) => String(raw ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 700);
+const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const tokens = (s) => norm(s).split(" ").filter((w) => w.length > 2);
+
+async function googleSearch(q) {
   try {
-    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`, {
+    const apiKey = process.env.GOOGLE_BOOKS_API_KEY ? `&key=${process.env.GOOGLE_BOOKS_API_KEY}` : "";
+    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=5${apiKey}`, {
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
-    if (!res.ok) return "";
-    const data = await res.json();
-    const raw = String(data.items?.[0]?.volumeInfo?.description ?? "");
-    return raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 700);
+    if (!res.ok) return [];
+    return (await res.json()).items ?? [];
   } catch {
-    return "";
+    return [];
   }
+}
+
+async function googleByIsbn(isbn) {
+  const items = await googleSearch(`isbn:${isbn}`);
+  return clean(items[0]?.volumeInfo?.description);
+}
+
+async function googleByTitle(title, author) {
+  const a = String(author ?? "").trim();
+  const surname = a.includes(",") ? a.split(",")[0].trim() : a.split(/\s+/).pop() ?? "";
+  const q =
+    `intitle:${encodeURIComponent(`"${title}"`)}` + (surname ? `+inauthor:${encodeURIComponent(surname)}` : "");
+
+  const items = await googleSearch(q);
+  const wanted = tokens(title);
+  if (!wanted.length) return "";
+
+  for (const it of items) {
+    const v = it.volumeInfo ?? {};
+    const desc = clean(v.description);
+    if (desc.length < 40) continue;
+
+    const have = new Set(tokens(v.title));
+    const hit = wanted.filter((w) => have.has(w)).length;
+    if (hit / wanted.length < 0.8) continue;
+
+    if (surname && !norm((v.authors ?? []).join(" ")).includes(norm(surname))) continue;
+    return desc;
+  }
+  return "";
 }
 
 async function countRemaining(supabase) {
@@ -51,9 +84,12 @@ export async function describeNextBatch() {
   const looked = await Promise.all(
     books.map(async (b) => {
       const isbn = cleanIsbn(b.isbn ?? "");
-      return isbn.length === 10 || isbn.length === 13 ? await googleDescription(isbn) : "";
+      let d = isbn.length === 10 || isbn.length === 13 ? await googleByIsbn(isbn) : "";
+      if (!d) d = await googleByTitle(b.title, b.author);
+      return d;
     })
   );
+
   const rest = [];
   books.forEach((b, i) => {
     if (looked[i]) updates.push({ id: b.book_id, description: looked[i], source: "lookup" });
@@ -94,4 +130,21 @@ export async function describeNextBatch() {
     ai: updates.filter((u) => u.source === "ai").length,
     unknown: updates.filter((u) => u.source === "unknown").length,
   };
+}
+
+export async function saveDescription(bookId, prevState, formData) {
+  if (!(await getSession())) return { ok: false, message: "Your session expired. Please sign in again." };
+
+  const description = String(formData.get("description") ?? "").trim().slice(0, 1500);
+  if (!description) return { ok: false, message: "Write a description first." };
+
+  const { error } = await supabaseServer()
+    .from("books")
+    .update({ description, description_source: "staff", search_embedding: null })
+    .eq("book_id", bookId);
+  if (error) return { ok: false, message: error.message };
+
+  revalidatePath("/admin/books");
+  revalidatePath("/admin/books/descriptions");
+  return { ok: true, message: "Saved." };
 }

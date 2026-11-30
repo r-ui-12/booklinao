@@ -5,8 +5,12 @@ const FALLBACKS = (process.env.GEMINI_FALLBACK_MODELS || "gemini-flash-latest,ge
   .filter(Boolean);
 
 const PROMPT = `You write short catalog descriptions for a Philippine municipal public library.
-For each book below, write a neutral description of 2 to 3 sentences (at most 60 words) ONLY if you genuinely recognize this specific book, or if the title clearly states a general subject (for example a textbook titled College Algebra).
-If you do not recognize the book, return an empty string for it. Never invent plot points, characters, awards or facts. Do not mention being an AI. Write in English.
+For each book below, write a neutral description of 2 to 3 sentences (at most 60 words).
+- If you know the specific book, describe it.
+- If you do not know the specific book but it clearly belongs to a known series, or the author is well known for a particular kind of book, write a GENERAL description of that series or the author's usual genre, with no specific plot details, characters or events. Example: "A title in R. L. Stine's Goosebumps series of spooky stories for young readers."
+- If the title clearly states a general subject (a textbook, dictionary, cookbook, atlas), describe that subject and its intended audience in general terms.
+- The titles were read from a handwritten register and may contain small spelling mistakes. If you can tell which book was meant, use it.
+- Otherwise return an empty string. Never invent plot points, characters, awards or facts. Do not mention being an AI. Write in English.
 Return only a JSON array of objects: {"n": number, "description": string}, one per book, using the n given.
 Books:
 `;

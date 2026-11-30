@@ -62,6 +62,9 @@ export default async function BooksPage({ searchParams }) {
 
       {untagged > 0 && <TagPanel untagged={untagged} />}
       {noDesc > 0 && <DescribePanel missing={noDesc} />}
+      <p className="mb-4 text-sm">
+        <Link href="/admin/books/descriptions" className="underline">Write missing descriptions by hand →</Link>
+      </p>
 
       <form className="mb-4 flex flex-wrap gap-2">
         <input
