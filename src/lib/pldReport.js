@@ -21,6 +21,20 @@ export async function autoUtilization(supabase, month) {
     if ((data ?? []).length < 1000) break;
   }
 
+const returned = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("loans")
+      .select("patron_id")
+      .gte("return_date", start)
+      .lt("return_date", next)
+      .range(from, from + 999);
+    if (error) throw error;
+    returned.push(...(data ?? []));
+    if ((data ?? []).length < 1000) break;
+  }
+  const active = new Set([...loans.map((l) => l.patron_id), ...returned.map((l) => l.patron_id)]);
+
   const ids = [...new Set(loans.map((l) => l.book_id))];
   const sectionOf = {};
   for (let i = 0; i < ids.length; i += 100) {
@@ -33,5 +47,10 @@ export async function autoUtilization(supabase, month) {
     const s = sectionOf[l.book_id] ?? "General circulation";
     bySection[s] = (bySection[s] ?? 0) + 1;
   }
-  return { bySection, total: loans.length, borrowers: new Set(loans.map((l) => l.patron_id)).size };
+    return {
+    bySection,
+    total: loans.length,
+    borrowers: new Set(loans.map((l) => l.patron_id)).size,
+    activePatrons: active.size,
+  };
 }

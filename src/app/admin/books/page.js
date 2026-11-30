@@ -47,7 +47,7 @@ export default async function BooksPage({ searchParams }) {
   ]);
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
+    <main className="mx-auto max-w-6xl p-6">
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Manage Books</h1>
         <div className="flex items-center gap-3">
@@ -116,7 +116,7 @@ export default async function BooksPage({ searchParams }) {
                   )}
                 </td>
                 <td className="py-3 pr-4">{b.author}</td>
-                <td className="py-3 pr-4">
+                <td className="max-w-[200px] py-3 pr-4">
                   {b.sections_source === "default" ? (
                     <span className="text-gray-400">not tagged</span>
                   ) : (
@@ -128,15 +128,17 @@ export default async function BooksPage({ searchParams }) {
                 </td>
                 <td className="py-3 pr-4">{b.accession_number || "—"}</td>
                 <td className="py-3 pr-4">{b.available_copies} / {b.total_copies}</td>
-                <td className="py-3 whitespace-nowrap">
-                  <Link href={`/admin/books/${b.book_id}/edit`} className="mr-4 underline">Edit</Link>
-                  <RowAction
-                    kind="archive"
-                    bookId={b.book_id}
-                    label="Archive"
-                    reasons={ARCHIVE_REASONS}
-                    confirmText={`Archive "${b.title}"? It will be hidden from the public catalog and can be restored.`}
-                  />
+                <td className="py-3 align-top">
+                  <div className="flex flex-col items-start gap-1">
+                    <Link href={`/admin/books/${b.book_id}/edit`} className="underline">Edit</Link>
+                    <RowAction
+                      kind="archive"
+                      bookId={b.book_id}
+                      label="Archive"
+                      reasons={ARCHIVE_REASONS}
+                      confirmText={`Archive "${b.title}"? It will be hidden from the public catalog and can be restored.`}
+                    />
+                  </div>
                 </td>
               </tr>
             ))}

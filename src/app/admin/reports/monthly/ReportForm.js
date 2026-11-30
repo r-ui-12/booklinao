@@ -15,21 +15,43 @@ const AGE = [
   ["age5", "Seniors (60 and above)"],
 ];
 
-function Copy({ text }) {
-  const [done, setDone] = useState(false);
+async function copyText(value) {
+  const text = String(value);
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return "Copied";
+    }
+  } catch {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok ? "Copied" : "Select it and press Ctrl+C";
+  } catch {
+    return "Copy failed";
+  }
+}
+
+function Copy({ text, label = "Copy" }) {
+  const [shown, setShown] = useState(label);
   return (
     <button
       type="button"
       className="no-print ml-2 text-xs underline"
       onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(String(text));
-          setDone(true);
-          setTimeout(() => setDone(false), 1200);
-        } catch {}
+        setShown(await copyText(text));
+        setTimeout(() => setShown(label), 1800);
       }}
     >
-      {done ? "Copied" : "Copy"}
+      {shown}
     </button>
   );
 }
@@ -50,6 +72,50 @@ export default function ReportForm({ month, monthLabel, year, lib, sections, oth
   const bind = (k) => ({ name: k, value: v[k] ?? "", onChange: (e) => setV((s) => ({ ...s, [k]: e.target.value })) });
   const online = n("email") + n("phone") + n("platform");
   const csatMismatch = v.csat_total !== undefined && n("csat_good") + n("csat_other") !== n("csat_total");
+
+  function fullText() {
+    const L = [];
+    const add = (label, val) => L.push(`${label}: ${val}`);
+    L.push(`MONTHLY REPORT: ${monthLabel}`, "");
+    add("Calendar year", year);
+    add("Report coverage", monthLabel);
+    add("Region", lib.region);
+    add("Province", lib.province);
+    add("Type of public library", lib.type);
+    add("Public library code", lib.code);
+    add("Official name", lib.name);
+
+    L.push("", "LIBRARY COLLECTION (uses)");
+    sections.forEach((s) => add(s, (auto.bySection[s] ?? 0) + n(`inlib:${s}`)));
+    L.push("", "OTHERS");
+    others.forEach((o) => add(o, n(`other:${o}`)));
+
+    L.push("", "PROGRAMS / SERVICES");
+    [...programs, ...sectors].forEach(([k, label]) => {
+      const done = v[`prog:${k}:done`];
+      if (!done && !n(`prog:${k}:total`)) return;
+      L.push(`${label}: ${done || "-"}`);
+      if (v[`prog:${k}:notes`]) L.push(`  Activities: ${v[`prog:${k}:notes`]}`);
+      L.push(`  Total served: ${n(`prog:${k}:total`)}`);
+      L.push(`  Gender: ${SEX.map(([f, l]) => `${l} ${n(`prog:${k}:${f}`)}`).join(", ")}`);
+      L.push(`  Age: ${AGE.map(([f, l]) => `${l} ${n(`prog:${k}:${f}`)}`).join(", ")}`);
+    });
+
+    L.push("", "CLIENTELE AND FEEDBACK");
+    add("On-site clients", n("onsite"));
+    add("Off-site clients", n("offsite"));
+    add("Inquiries via email", n("email"));
+    add("Inquiries via phone/call/text", n("phone"));
+    add("Inquiries via online platform", n("platform"));
+    add("Total online clients served", online);
+    add("Respondents (total)", n("csat_total"));
+    add("Rated good or better", n("csat_good"));
+    add("Rated neutral, fair or poor", n("csat_other"));
+    add("Online posts", n("posts"));
+    add("Users who engaged with posts", n("engaged"));
+    if (v.feedback) add("Feedback for PLD", v.feedback);
+    return L.join("\n");
+  }
 
   const cell = (k, label) => (
     <div key={k} className="flex items-center justify-between gap-2">
@@ -100,6 +166,11 @@ export default function ReportForm({ month, monthLabel, year, lib, sections, oth
 
   return (
     <form action={formAction}>
+      <div className="no-print mb-2 flex flex-wrap items-center gap-2 text-sm">
+        <span className="rounded bg-gray-100 px-2 py-1">Copy buttons copy plain text. Or</span>
+        <Copy text={fullText()} label="Copy full report as text" />
+      </div>
+
       <h2 className={h2}>Official library details</h2>
       <Detail label="Calendar year" value={year} />
       <Detail label="Report coverage (month)" value={monthLabel} />
@@ -140,7 +211,8 @@ export default function ReportForm({ month, monthLabel, year, lib, sections, oth
         </table>
       </div>
       <p className="mt-2 text-xs text-gray-500">
-        Total checkouts this month: {auto.total} · different patrons who borrowed: {auto.borrowers}
+        Total checkouts this month: {auto.total} · different patrons who borrowed: {auto.borrowers}. A book in two
+        sections counts once in each.
       </p>
 
       <h3 className="mb-2 mt-5 text-sm font-bold uppercase text-gray-500">Others</h3>
@@ -163,15 +235,26 @@ export default function ReportForm({ month, monthLabel, year, lib, sections, oth
 
       <h2 className={h2}>Clientele, feedback and online engagement</h2>
       {[
-        ["onsite", "Total number of on-site library clients (from the logbook)"],
+        ["onsite", "Total number of on-site library clients (from the logbook)", auto.activePatrons],
         ["offsite", "Total number of off-site library clients"],
         ["email", "Inquiries answered via email"],
         ["phone", "Inquiries answered via phone, mobile call or text"],
         ["platform", "Inquiries answered via online platform (FB Messenger, Viber, etc.)"],
-      ].map(([k, label]) => (
-        <div key={k} className="flex items-center justify-between gap-3 border-b border-gray-100 py-1.5 text-sm">
-          <span>{label}</span>
-          <span className="shrink-0"><input type="number" min="0" className={field + " w-24"} {...bind(k)} /><Copy text={n(k)} /></span>
+      ].map(([k, label, hint]) => (
+        <div key={k} className="border-b border-gray-100 py-1.5 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <span>{label}</span>
+            <span className="shrink-0"><input type="number" min="0" className={field + " w-24"} {...bind(k)} /><Copy text={n(k)} /></span>
+          </div>
+          {hint !== undefined && (
+            <p className="mt-1 text-xs text-gray-500">
+              System hint: {hint} different patron(s) borrowed or returned a book this month. Visitors who only read in
+              the library are not counted.{" "}
+              <button type="button" className="no-print underline" onClick={() => setV((s) => ({ ...s, [k]: String(hint) }))}>
+                Use this number
+              </button>
+            </p>
+          )}
         </div>
       ))}
       <Detail label="Total number of online library clients served (email + phone + platform)" value={online} />

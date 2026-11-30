@@ -172,7 +172,7 @@ body :is(.bl-search button, .bl-search-light button, .bl-ptop-search button) {
 
 html:root:root body .bl-card { transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease; position: relative; }
 @media (hover: hover) {
-  html:root:root body .bl-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 22px 44px rgba(0,0,0,.22); z-index: 2; }
+  html:root:root body .bl-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 0 40px var(--glow), 0 24px 54px var(--glow); z-index: 2; }
 }
 html:root:root body .bl-card:active { transform: translateY(-2px) scale(.99); }
 

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
+import BackButton from "./BackButton";
 
 const ICONS = {
   circ: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
@@ -67,6 +68,10 @@ export default function AdminShell({ name, logout, children }) {
         <header className="bl-top">
           <div className="bl-top-left">
             <button className="bl-icon-btn bl-side-toggle" onClick={() => setOpen(true)} aria-label="Open menu">☰</button>
+            <BackButton
+              fallback="/admin/circulation"
+              roots={["/admin/circulation", "/admin/reservations", "/admin/books", "/admin/patrons", "/admin/analytics", "/admin/reports", "/admin/sms"]}
+            />
             <p className="bl-top-title">{current?.[1] ?? "Staff console"}</p>
           </div>
           <div className="bl-top-right">

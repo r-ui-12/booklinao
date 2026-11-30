@@ -6,6 +6,7 @@ import { supabaseServer } from "@/lib/supabaseServer";
 import { searchBooks } from "@/lib/search";
 import { getPatronSession } from "@/lib/patronSession";
 import { coverColor, coverGlow } from "@/lib/cover";
+import { SECTIONS } from "@/lib/sections";
 
 export const dynamic = "force-dynamic";
 
@@ -15,12 +16,13 @@ export default async function CatalogPage({ searchParams }) {
   const sp = await searchParams;
   const session = await getPatronSession();
   const q = (sp.q ?? "").toString();
+  const section = SECTIONS.includes(String(sp.section ?? "")) ? String(sp.section) : "";
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
   const term = q.replace(/[,()%]/g, " ").trim();
   const supabase = supabaseServer();
 
   // Visitors landing on the plain catalog get the hero first.
-  const showHero = !session && !term && page === 1;
+  const showHero = !session && !term && page === 1 && !section;
 
   let books = [];
   let count = 0;
@@ -30,6 +32,15 @@ export default async function CatalogPage({ searchParams }) {
   if (term) {
     const res = await searchBooks(supabase, term);
     books = res.items;
+    if (section && books.length) {
+      const { data: inSec } = await supabase
+        .from("books")
+        .select("book_id")
+        .in("book_id", books.map((b) => b.book_id))
+        .contains("sections", [section]);
+      const okIds = new Set((inSec ?? []).map((r) => r.book_id));
+      books = books.filter((b) => okIds.has(b.book_id));
+    }
     count = books.length;
     mode = res.mode;
     if (books.length === 0 && term.length >= 3) {
@@ -37,12 +48,14 @@ export default async function CatalogPage({ searchParams }) {
     }
   } else {
     const from = (page - 1) * PAGE_SIZE;
-    const { data, count: c, error: e } = await supabase
+        let browse = supabase
       .from("books")
       .select("book_id, title, author, genre, available_copies, total_copies", { count: "exact" })
       .is("archived_at", null)
       .order("title", { ascending: true })
       .range(from, from + PAGE_SIZE - 1);
+    if (section) browse = browse.contains("sections", [section]);
+    const { data, count: c, error: e } = await browse;
     books = data ?? [];
     count = c ?? 0;
     error = e;
@@ -60,7 +73,7 @@ export default async function CatalogPage({ searchParams }) {
   }
 
   const totalPages = term ? 1 : Math.max(1, Math.ceil(count / PAGE_SIZE));
-  const pageHref = (p) => `/catalog?${new URLSearchParams({ page: String(p) })}`;
+  const pageHref = (p) => `/catalog?${new URLSearchParams({ ...(section ? { section } : {}), page: String(p) })}`;
 
   return (
     <div className="bl-page">
@@ -121,6 +134,20 @@ export default async function CatalogPage({ searchParams }) {
             )}
           </>
         )}
+
+        <div className="bl-chips">
+          {["", ...SECTIONS].map((s) => {
+            const params = new URLSearchParams();
+            if (term) params.set("q", term);
+            if (s) params.set("section", s);
+            const qs = params.toString();
+            return (
+              <Link key={s || "all"} href={`/catalog${qs ? `?${qs}` : ""}`} className={"bl-chip" + (s === section ? " on" : "")}>
+                {s || "All books"}
+              </Link>
+            );
+          })}
+        </div>
 
         <p className="bl-meta">
           Showing <strong>{count}</strong> book{count === 1 ? "" : "s"}
