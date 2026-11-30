@@ -50,6 +50,7 @@ export async function addBook(prevState, formData) {
     publication_year: Number.isInteger(year) ? year : null,
     genre: get("genre") || null,
     description: get("description") || null,
+    description_source: get("description") ? "staff" : "none",
     accession_number: get("accession_number") || null,
     date_received: get("date_received") || null,
     call_class: get("call_class") || null,

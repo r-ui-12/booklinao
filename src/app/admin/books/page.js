@@ -4,6 +4,7 @@ import RowAction from "./RowAction";
 import BulkBar from "./BulkBar";
 import SectionFilter from "./SectionFilter";
 import TagPanel from "./TagPanel";
+import DescribePanel from "./DescribePanel";
 import { ARCHIVE_REASONS } from "@/lib/weeding";
 import { SECTIONS } from "@/lib/sections";
 
@@ -17,25 +18,31 @@ export default async function BooksPage({ searchParams }) {
 
   let query = supabase
     .from("books")
-    .select("book_id, title, author, isbn, accession_number, sections, sections_source, total_copies, available_copies")
+    .select("book_id, title, author, isbn, accession_number, sections, sections_source, description_source, total_copies, available_copies")
     .is("archived_at", null)
     .order("date_added", { ascending: false })
     .limit(200);
 
   if (section === "_ai") query = query.eq("sections_source", "ai");
   else if (section === "_untagged") query = query.eq("sections_source", "default");
+  else if (section === "_dai") query = query.eq("description_source", "ai");
   else if (SECTIONS.includes(section)) query = query.contains("sections", [section]);
 
   if (term) {
     query = query.or(`title.ilike.%${term}%,author.ilike.%${term}%,isbn.ilike.%${term}%,accession_number.ilike.%${term}%`);
   }
 
-  const [{ data: books, error }, { count: untagged }] = await Promise.all([
+  const [{ data: books, error }, { count: untagged }, { count: noDesc }] = await Promise.all([
     query,
     supabase
       .from("books")
       .select("book_id", { count: "exact", head: true })
       .eq("sections_source", "default")
+      .is("archived_at", null),
+    supabase
+      .from("books")
+      .select("book_id", { count: "exact", head: true })
+      .eq("description_source", "none")
       .is("archived_at", null),
   ]);
 
@@ -54,6 +61,7 @@ export default async function BooksPage({ searchParams }) {
       </div>
 
       {untagged > 0 && <TagPanel untagged={untagged} />}
+      {noDesc > 0 && <DescribePanel missing={noDesc} />}
 
       <form className="mb-4 flex flex-wrap gap-2">
         <input
@@ -98,7 +106,12 @@ export default async function BooksPage({ searchParams }) {
                 <td className="py-3 pr-2">
                   <input type="checkbox" name="ids" value={b.book_id} form="bulk-form" />
                 </td>
-                <td className="py-3 pr-4 font-medium">{b.title}</td>
+                <td className="py-3 pr-4 font-medium">
+                  {b.title}
+                  {b.description_source === "ai" && (
+                    <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">AI desc</span>
+                  )}
+                </td>
                 <td className="py-3 pr-4">{b.author}</td>
                 <td className="py-3 pr-4">
                   {b.sections_source === "default" ? (

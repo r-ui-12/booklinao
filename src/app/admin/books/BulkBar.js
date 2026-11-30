@@ -54,6 +54,7 @@ export default function BulkBar() {
         <button name="mode" value="add" disabled={pending || !count} className={btn}>Add to section</button>
         <button name="mode" value="remove" disabled={pending || !count} className={btn}>Remove from section</button>
         <button name="mode" value="confirm" disabled={pending || !count} className={btn + " ml-2"}>✓ Mark tags as correct</button>
+        <button name="mode" value="confirmdesc" disabled={pending || !count} className={btn}>✓ Descriptions correct</button>
       </div>
 
       <p className="mt-2 text-xs text-gray-500">

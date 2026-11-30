@@ -37,7 +37,7 @@ export async function updateBook(bookId, prevState, formData) {
 
   const { data: current } = await supabase
     .from("books")
-    .select("total_copies, available_copies, sections, sections_source")
+    .select("total_copies, available_copies, sections, sections_source, description, description_source")
     .eq("book_id", bookId)
     .maybeSingle();
 
@@ -72,6 +72,12 @@ export async function updateBook(bookId, prevState, formData) {
       publication_year: Number.isInteger(year) ? year : null,
       genre: get("genre") || null,
       description: get("description") || null,
+      description_source:
+        get("description") === (current.description ?? "")
+          ? current.description_source
+          : get("description")
+            ? "staff"
+            : "none",
       accession_number: get("accession_number") || null,
       date_received: get("date_received") || null,
       call_class: get("call_class") || null,

@@ -27,6 +27,7 @@ export default function SectionFilter({ section }) {
       <option value="">All sections</option>
       <option value="_ai">AI-tagged: to review</option>
       <option value="_untagged">Not tagged yet</option>
+      <option value="_dai">AI descriptions: to review</option>
       {SECTIONS.map((s) => <option key={s}>{s}</option>)}
     </select>
   );

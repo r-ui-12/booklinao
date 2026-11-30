@@ -14,7 +14,7 @@ export async function setSections(prevState, formData) {
   const section = String(formData.get("section") ?? "");
   const mode = String(formData.get("mode") ?? "");
   if (!ids.length) return { ok: false, message: "Tick at least one book first." };
-  if (!["set", "add", "remove", "confirm"].includes(mode)) return { ok: false, message: "Press one of the action buttons." };
+  if (!["set", "add", "remove", "confirm", "confirmdesc"].includes(mode)) return { ok: false, message: "Press one of the action buttons." };
 
   const supabase = supabaseServer();
 
@@ -25,6 +25,19 @@ export async function setSections(prevState, formData) {
     }
     revalidatePath("/admin/books");
     return { ok: true, message: `Marked ${ids.length} book(s) as correct.` };
+  }
+
+    if (mode === "confirmdesc") {
+    for (const part of chunks(ids, 50)) {
+      const { error } = await supabase
+        .from("books")
+        .update({ description_source: "staff" })
+        .in("book_id", part)
+        .eq("description_source", "ai");
+      if (error) return { ok: false, message: error.message };
+    }
+    revalidatePath("/admin/books");
+    return { ok: true, message: `Marked descriptions as correct for ${ids.length} book(s).` };
   }
 
   if (!SECTIONS.includes(section)) return { ok: false, message: "Choose a section." };
