@@ -13,12 +13,12 @@ export default async function BooksPage({ searchParams }) {
 
   let query = supabaseServer()
     .from("books")
-    .select("book_id, title, author, isbn, accession_number, section, total_copies, available_copies")
+    .select("book_id, title, author, isbn, accession_number, sections, total_copies, available_copies")
     .is("archived_at", null)
     .order("date_added", { ascending: false })
     .limit(200);
 
-  if (SECTIONS.includes(section)) query = query.eq("section", section);
+  if (SECTIONS.includes(section)) query = query.contains("sections", [section]);
   if (term) {
     query = query.or(`title.ilike.%${term}%,author.ilike.%${term}%,isbn.ilike.%${term}%,accession_number.ilike.%${term}%`);
   }
@@ -41,12 +41,13 @@ export default async function BooksPage({ searchParams }) {
 
       <form className="mb-4 flex flex-wrap gap-2">
         <input
+          key={q}
           name="q"
           defaultValue={q}
           placeholder="Search title, author, ISBN, or accession number"
           className="min-w-[220px] flex-1 rounded border border-gray-300 px-3 py-2 text-sm text-black bg-white"
         />
-        <select name="section" defaultValue={section} className="rounded border border-gray-300 bg-white px-3 py-2 text-sm text-black">
+        <select key={section} name="section" defaultValue={section} className="rounded border border-gray-300 bg-white px-3 py-2 text-sm text-black">
           <option value="">All sections</option>
           {SECTIONS.map((s) => <option key={s}>{s}</option>)}
         </select>
@@ -68,7 +69,7 @@ export default async function BooksPage({ searchParams }) {
               <th className="py-2 pr-2"></th>
               <th className="py-2 pr-4">Title</th>
               <th className="py-2 pr-4">Author</th>
-              <th className="py-2 pr-4">Section</th>
+              <th className="py-2 pr-4">Sections</th>
               <th className="py-2 pr-4">Accession #</th>
               <th className="py-2 pr-4">Available</th>
               <th className="py-2"></th>
@@ -85,7 +86,7 @@ export default async function BooksPage({ searchParams }) {
                 </td>
                 <td className="py-3 pr-4 font-medium">{b.title}</td>
                 <td className="py-3 pr-4">{b.author}</td>
-                <td className="py-3 pr-4">{b.section}</td>
+                <td className="py-3 pr-4">{(b.sections ?? []).join(", ")}</td>
                 <td className="py-3 pr-4">{b.accession_number || "—"}</td>
                 <td className="py-3 pr-4">{b.available_copies} / {b.total_copies}</td>
                 <td className="py-3 whitespace-nowrap">

@@ -2,12 +2,14 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { addBook } from "./actions";
+import SectionPicker from "../SectionPicker";
 
 const empty = {
   isbn: "", title: "", author: "", publisher: "", publication_year: "",
   genre: "", description: "", accession_number: "", total_copies: "1",
   date_received: "", call_class: "", edition: "", volumes: "", pages: "",
   source_of_fund: "", cost_price: "", remarks: "",
+  sections: ["General circulation"],
 };
 
 const input =
@@ -164,6 +166,11 @@ export default function AddBookPage() {
             <label className={label}>Cost price</label>
             <input name="cost_price" value={form.cost_price} onChange={set("cost_price")} placeholder="e.g. 250.00 or N/P" className={input} />
           </div>
+        </div>
+
+        <div>
+          <label className={label}>Sections (tick all that apply)</label>
+          <SectionPicker value={form.sections} onChange={(v) => setForm((f) => ({ ...f, sections: v }))} />
         </div>
 
         <div>

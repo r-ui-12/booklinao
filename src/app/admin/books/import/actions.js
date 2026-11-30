@@ -5,8 +5,9 @@ import { supabaseServer } from "@/lib/supabaseServer";
 import { getSession } from "@/lib/session";
 import { todayManila } from "@/lib/dates";
 import { indexMissing } from "@/lib/indexBooks";
+import { cleanSections } from "@/lib/sections";
 
-export async function importBooks(rows) {
+export async function importBooks(rows, sections) {
   const session = await getSession();
   if (!session) return { ok: false, message: "Your session expired. Please sign in again." };
   if (!Array.isArray(rows) || rows.length === 0) return { ok: false, message: "No rows to import." };
@@ -76,6 +77,7 @@ export async function importBooks(rows) {
       source_of_fund: r.source_of_fund,
       cost_price: r.cost_price,
       publisher: r.publisher,
+      sections: cleanSections(sections),
       remarks: r.remarks,
       total_copies: 1,
       available_copies: 1,

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { importBooks } from "./actions";
+import { SECTIONS } from "@/lib/sections";
+import SectionPicker from "../SectionPicker";
 
 const input = "w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-black";
 
@@ -91,6 +93,7 @@ export default function ImportTool() {
   const [rows, setRows] = useState([]);
   const [result, setResult] = useState(null);
   const [authorFirst, setAuthorFirst] = useState(false);
+  const [sections, setSections] = useState([SECTIONS[0]]);
 
   async function onFile(e) {
     const file = e.target.files?.[0];
@@ -155,7 +158,7 @@ export default function ImportTool() {
 
   async function doImport() {
     setBusy(true);
-    const res = await importBooks(rows);
+    const res = await importBooks(rows, sections);
     setResult(res);
     if (res.ok) {
       setRows([]);
@@ -217,6 +220,10 @@ export default function ImportTool() {
       {rows.length > 0 && (
         <div className="rounded-2xl border border-gray-200 p-4">
           <p className="mb-2 text-sm font-semibold">3. Check each row, then import ({rows.length})</p>
+          <div className="mb-3 text-sm">
+            <p className="mb-1">Sections for all these books (tick all that apply):</p>
+            <SectionPicker value={sections} onChange={setSections} />
+          </div>
           <div className="overflow-x-auto">
                         <table className="w-full min-w-[1300px] text-left text-sm">
               <thead>
