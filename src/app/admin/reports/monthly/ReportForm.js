@@ -6,6 +6,14 @@ import PrintButton from "../PrintButton";
 
 const field = "rounded border border-gray-300 bg-white px-2 py-1 text-sm text-black";
 const h2 = "mb-3 mt-8 text-lg font-bold border-b border-gray-200 pb-1";
+const SEX = [["male", "Male"], ["female", "Female"], ["nodisc", "Prefer not to say"]];
+const AGE = [
+  ["age1", "Children (0–12)"],
+  ["age2", "Adolescents (13–21)"],
+  ["age3", "Young adults (22–35)"],
+  ["age4", "Adults (36–59)"],
+  ["age5", "Seniors (60 and above)"],
+];
 
 function Copy({ text }) {
   const [done, setDone] = useState(false);
@@ -28,20 +36,67 @@ function Copy({ text }) {
 
 function Detail({ label, value }) {
   return (
-    <div className="flex items-center justify-between border-b border-gray-100 py-1.5 text-sm">
+    <div className="flex items-center justify-between gap-3 border-b border-gray-100 py-1.5 text-sm">
       <span className="text-gray-600">{label}</span>
-      <span className="font-medium">{value}<Copy text={value} /></span>
+      <span className="text-right font-medium">{value}<Copy text={value} /></span>
     </div>
   );
 }
 
-export default function ReportForm({ month, monthLabel, year, lib, sections, others, programs, auto, saved }) {
+export default function ReportForm({ month, monthLabel, year, lib, sections, others, programs, sectors, auto, saved }) {
   const [state, formAction, pending] = useActionState(saveReport.bind(null, month), null);
   const [v, setV] = useState(saved);
   const n = (k) => parseInt(v[k], 10) || 0;
   const bind = (k) => ({ name: k, value: v[k] ?? "", onChange: (e) => setV((s) => ({ ...s, [k]: e.target.value })) });
   const online = n("email") + n("phone") + n("platform");
   const csatMismatch = v.csat_total !== undefined && n("csat_good") + n("csat_other") !== n("csat_total");
+
+  const cell = (k, label) => (
+    <div key={k} className="flex items-center justify-between gap-2">
+      <span className="text-gray-600">{label}</span>
+      <span className="shrink-0">
+        <input type="number" min="0" className={field + " w-20"} {...bind(k)} />
+        <Copy text={n(k)} />
+      </span>
+    </div>
+  );
+
+  const program = ([key, label]) => {
+    const p = (f) => `prog:${key}:${f}`;
+    const total = n(p("total"));
+    const sexSum = SEX.reduce((a, [f]) => a + n(p(f)), 0);
+    const ageSum = AGE.reduce((a, [f]) => a + n(p(f)), 0);
+    const mismatch = total > 0 && (sexSum !== total || ageSum !== total);
+    return (
+      <div key={key} className="mb-4 rounded border border-gray-200 p-3 text-sm">
+        <p className="mb-2 font-semibold">{label}: any activity this month?</p>
+        <div className="mb-2">
+          <select className={field} {...bind(p("done"))}>
+            <option value="">Choose…</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+          <Copy text={v[p("done")] ?? ""} />
+        </div>
+        <textarea
+          rows={2}
+          placeholder="Title and short description of each activity"
+          className={field + " mb-3 w-full"}
+          {...bind(p("notes"))}
+        />
+        <div className="grid gap-x-6 gap-y-1 md:grid-cols-2">{cell(p("total"), "Total clients served")}</div>
+        <p className="mb-1 mt-3 text-xs font-bold uppercase text-gray-500">By gender</p>
+        <div className="grid gap-x-6 gap-y-1 md:grid-cols-2">{SEX.map(([f, l]) => cell(p(f), l))}</div>
+        <p className="mb-1 mt-3 text-xs font-bold uppercase text-gray-500">By age</p>
+        <div className="grid gap-x-6 gap-y-1 md:grid-cols-2">{AGE.map(([f, l]) => cell(p(f), l))}</div>
+        {mismatch && (
+          <p className="mt-2 text-xs font-semibold text-red-600">
+            Gender counts ({sexSum}) and age counts ({ageSum}) should each add up to the total ({total}).
+          </p>
+        )}
+      </div>
+    );
+  };
 
   return (
     <form action={formAction}>
@@ -97,23 +152,14 @@ export default function ReportForm({ month, monthLabel, year, lib, sections, oth
       ))}
 
       <h2 className={h2}>Programs / services</h2>
-      {programs.map(([key, label]) => (
-        <div key={key} className="mb-4 rounded border border-gray-200 p-3 text-sm">
-          <p className="mb-2 font-semibold">{label}: any activity this month?</p>
-          <select className={field} {...bind(`prog:${key}:done`)}>
-            <option value="">Choose…</option>
-            <option>Yes</option>
-            <option>No</option>
-          </select>
-          <Copy text={v[`prog:${key}:done`] ?? ""} />
-          <textarea
-            rows={2}
-            placeholder="Notes: activities, number of participants, gender and age breakdown"
-            className={field + " mt-2 w-full"}
-            {...bind(`prog:${key}:notes`)}
-          />
-        </div>
-      ))}
+      {programs.map(program)}
+
+      <details className="mt-4">
+        <summary className="cursor-pointer text-sm font-semibold">
+          Social inclusion sectors (use only if your form has this section)
+        </summary>
+        <div className="mt-3">{sectors.map(program)}</div>
+      </details>
 
       <h2 className={h2}>Clientele, feedback and online engagement</h2>
       {[
@@ -141,7 +187,9 @@ export default function ReportForm({ month, monthLabel, year, lib, sections, oth
           <span className="shrink-0"><input type="number" min="0" className={field + " w-24"} {...bind(k)} /><Copy text={n(k)} /></span>
         </div>
       ))}
-      {csatMismatch && <p className="mt-1 text-xs font-semibold text-red-600">The two rating groups don&apos;t add up to the total respondents.</p>}
+      {csatMismatch && (
+        <p className="mt-1 text-xs font-semibold text-red-600">The two rating groups don&apos;t add up to the total respondents.</p>
+      )}
 
       {[
         ["posts", "Online posts about the library or its services this month (created or shared)"],

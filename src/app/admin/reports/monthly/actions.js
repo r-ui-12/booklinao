@@ -12,7 +12,12 @@ export async function saveReport(month, prevState, formData) {
   const data = {};
   for (const [k, v] of formData.entries()) {
     if (typeof v !== "string") continue;
-    if (k.startsWith("inlib:") || k.startsWith("other:") || NUMBER_KEYS.includes(k)) {
+    if (
+      k.startsWith("inlib:") ||
+      k.startsWith("other:") ||
+      NUMBER_KEYS.includes(k) ||
+      /^prog:[a-z]+:(total|male|female|nodisc|age[1-5])$/.test(k)
+    ) {
       if (v.trim() === "") continue;
       const n = parseInt(v, 10);
       data[k] = Number.isInteger(n) && n >= 0 ? n : 0;

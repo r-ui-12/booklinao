@@ -1,7 +1,7 @@
 import { supabaseServer } from "@/lib/supabaseServer";
 import { todayManila } from "@/lib/dates";
 import { autoUtilization } from "@/lib/pldReport";
-import { LIBRARY, OTHERS, PROGRAMS } from "@/lib/reportConfig";
+import { LIBRARY, OTHERS, PROGRAMS, SECTORS } from "@/lib/reportConfig";
 import { SECTIONS } from "@/lib/sections";
 import ReportForm from "./ReportForm";
 
@@ -51,6 +51,7 @@ export default async function MonthlyReportPage({ searchParams }) {
         sections={SECTIONS}
         others={OTHERS}
         programs={PROGRAMS}
+        sectors={SECTORS}
         auto={auto}
         saved={saved}
       />

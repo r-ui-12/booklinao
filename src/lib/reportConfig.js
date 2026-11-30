@@ -1,9 +1,9 @@
 export const LIBRARY = {
-  name: "Bolinao Municipal Library",
+  name: "BOLINAO MUNICIPAL LIBRARY AND INFORMATION CENTER",
   region: "Region I (Ilocos Region)",
   province: "Pangasinan",
   type: "Municipal",
-  code: "PPLX-XXXXX", // replace with the real public library code
+  code: "PPLM-00063",
 };
 
 export const OTHERS = [
@@ -19,4 +19,16 @@ export const PROGRAMS = [
   ["digital", "A. Digital Literacy"],
   ["egov", "B. E-Government Services"],
   ["livelihood", "C. Livelihood and Employment Services"],
+];
+
+export const SECTORS = [
+  ["gad", "Gender and Development"],
+  ["culture", "Cultural Preservation and Conservation"],
+  ["ip", "Indigenous People"],
+  ["pwd", "Persons with Disability"],
+  ["pdl", "Persons Deprived of Liberty"],
+  ["senior", "Senior Citizens"],
+  ["solo", "Solo Parents"],
+  ["cya", "Children and Young Adults"],
+  ["green", "Green Initiatives"],
 ];
