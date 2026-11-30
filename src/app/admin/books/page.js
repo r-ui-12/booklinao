@@ -1,21 +1,24 @@
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabaseServer";
 import RowAction from "./RowAction";
+import BulkBar from "./BulkBar";
 import { ARCHIVE_REASONS } from "@/lib/weeding";
+import { SECTIONS } from "@/lib/sections";
 
 export const dynamic = "force-dynamic";
 
 export default async function BooksPage({ searchParams }) {
-  const { q = "" } = await searchParams;
+  const { q = "", section = "" } = await searchParams;
   const term = q.replace(/[,()%]/g, " ").trim();
 
   let query = supabaseServer()
     .from("books")
-    .select("book_id, title, author, isbn, accession_number, total_copies, available_copies")
+    .select("book_id, title, author, isbn, accession_number, section, total_copies, available_copies")
     .is("archived_at", null)
     .order("date_added", { ascending: false })
-    .limit(100);
+    .limit(200);
 
+  if (SECTIONS.includes(section)) query = query.eq("section", section);
   if (term) {
     query = query.or(`title.ilike.%${term}%,author.ilike.%${term}%,isbn.ilike.%${term}%,accession_number.ilike.%${term}%`);
   }
@@ -36,29 +39,36 @@ export default async function BooksPage({ searchParams }) {
         </div>
       </div>
 
-      <form className="mb-4 flex gap-2">
+      <form className="mb-4 flex flex-wrap gap-2">
         <input
           name="q"
           defaultValue={q}
           placeholder="Search title, author, ISBN, or accession number"
-          className="w-full rounded border border-gray-300 px-3 py-2 text-sm text-black bg-white"
+          className="min-w-[220px] flex-1 rounded border border-gray-300 px-3 py-2 text-sm text-black bg-white"
         />
+        <select name="section" defaultValue={section} className="rounded border border-gray-300 bg-white px-3 py-2 text-sm text-black">
+          <option value="">All sections</option>
+          {SECTIONS.map((s) => <option key={s}>{s}</option>)}
+        </select>
         <button className="rounded border border-gray-300 px-4 py-2 text-sm font-semibold">Search</button>
       </form>
 
       {error && <p className="mb-4 text-sm font-semibold text-red-600">Could not load books: {error.message}</p>}
 
       <p className="mb-2 text-xs text-gray-500">
-        {books?.length ?? 0} book{books?.length === 1 ? "" : "s"} shown (newest first, up to 100)
+        {books?.length ?? 0} book{books?.length === 1 ? "" : "s"} shown (newest first, up to 200)
       </p>
+
+      <BulkBar />
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-gray-300 text-xs uppercase text-gray-500">
+              <th className="py-2 pr-2"></th>
               <th className="py-2 pr-4">Title</th>
               <th className="py-2 pr-4">Author</th>
-              <th className="py-2 pr-4">ISBN</th>
+              <th className="py-2 pr-4">Section</th>
               <th className="py-2 pr-4">Accession #</th>
               <th className="py-2 pr-4">Available</th>
               <th className="py-2"></th>
@@ -66,13 +76,16 @@ export default async function BooksPage({ searchParams }) {
           </thead>
           <tbody>
             {books?.length === 0 && (
-              <tr><td colSpan="6" className="py-6 text-gray-500">No books found.</td></tr>
+              <tr><td colSpan="7" className="py-6 text-gray-500">No books found.</td></tr>
             )}
             {books?.map((b) => (
               <tr key={b.book_id} className="border-b border-gray-200">
+                <td className="py-3 pr-2">
+                  <input type="checkbox" name="ids" value={b.book_id} form="bulk-form" />
+                </td>
                 <td className="py-3 pr-4 font-medium">{b.title}</td>
                 <td className="py-3 pr-4">{b.author}</td>
-                <td className="py-3 pr-4">{b.isbn || "—"}</td>
+                <td className="py-3 pr-4">{b.section}</td>
                 <td className="py-3 pr-4">{b.accession_number || "—"}</td>
                 <td className="py-3 pr-4">{b.available_copies} / {b.total_copies}</td>
                 <td className="py-3 whitespace-nowrap">
