@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
+import BackButton from "./BackButton";
 import { SoundFX } from "@/lib/sound";
 import { LIBRARY } from "@/lib/library";
 
@@ -118,7 +119,10 @@ export default function PublicNavBar({ patronName }) {
     return (
       <>
         <header className="bl-vtop" style={glass}>
-          <Logo />
+          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+            <BackButton fallback="/" roots={["/", "/catalog"]} />
+            <Logo />
+          </div>
           <nav className={"bl-vnav" + (open ? " open" : "")}>
             {vlinks.map(([href, label]) => (
               <Link key={href} href={href} onClick={() => setOpen(false)} className={isActive(href) ? "active" : ""}>
@@ -195,6 +199,7 @@ export default function PublicNavBar({ patronName }) {
       <header className="bl-ptop" style={glass}>
         <div className="bl-ptop-left">
           <button className="bl-icon-btn bl-pburger" onClick={() => setOpen(true)} aria-label="Open menu">☰</button>
+          <BackButton fallback="/home" roots={["/home", "/catalog", "/account", "/account/card"]} />
           {pathname === "/home" ? (
             <span className="bl-ptop-label">{LIBRARY.name}</span>
           ) : (
