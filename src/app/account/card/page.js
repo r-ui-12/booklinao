@@ -5,6 +5,7 @@ import { getPatronSession } from "@/lib/patronSession";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { LIBRARY } from "@/lib/library";
 import { POLICY } from "@/lib/policy";
+import QRCode from "qrcode";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,11 @@ export default async function CardPage() {
   if (!p) redirect("/signin");
 
   const verified = p.id_verified_in_person !== false;
+  const base = process.env.SITE_URL || "https://booklinao.vercel.app";
+  const qrSvg = await QRCode.toString(
+    `${base}/admin/circulation?card=${encodeURIComponent(p.digital_card_number)}`,
+    { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0b1f4a", light: "#ffffff" } }
+  );
   const since = new Date(p.registered_date).toLocaleDateString("en-PH", {
     month: "short",
     year: "numeric",
@@ -53,6 +59,11 @@ export default async function CardPage() {
             </div>
             <span className="bl-idcard-status">{verified ? "✓ ID verified" : "ID check pending"}</span>
           </div>
+        </div>
+
+        <div style={{ textAlign: "center" }}>
+          <div className="bl-qr" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+          <p style={{ margin: "10px 0 0", fontSize: 13, opacity: 0.75 }}>Show this QR at the desk</p>
         </div>
 
         <CopyCard value={p.digital_card_number} />

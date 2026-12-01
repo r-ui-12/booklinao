@@ -699,3 +699,6 @@ html:root:root body :is(.bl-btn,.bl-cta,.bl-icon-btn,.bl-search button,.bl-searc
 html:root:root body :is(.bl-btn,.bl-cta,.bl-icon-btn,.bl-search button,.bl-search-light button,.bl-gchat-form button,
   .bl-ptop-search button,.bl-gchat-chips button,.bl-greet-card,.bl-tabbar a,.bl-tabbar button,.bl-backbtn,.bl-chip,
   .bl-pager a,.bl-vnav a,.bl-fab):active { transform: scale(.86); transition-duration: .1s; }
+
+.bl-qr { width: 190px; margin: 0 auto; padding: 10px; background: #fff; border-radius: 20px; box-shadow: 0 12px 30px -12px rgba(20,50,120,.45); }
+.bl-qr svg { display: block; width: 100%; height: auto; }

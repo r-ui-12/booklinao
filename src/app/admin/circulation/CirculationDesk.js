@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import Combobox from "./Combobox";
 import { checkoutBook, returnLoan, idStatus, confirmIdChecked } from "./actions"; 
 
-export default function CirculationDesk() {
+export default function CirculationDesk({ initialCard = "" }) {
+  const [qrPending, setQrPending] = useState(false);
   const [patron, setPatron] = useState(null);
   const [summary, setSummary] = useState(null);
   const [idOk, setIdOk] = useState(true);
@@ -17,7 +18,8 @@ export default function CirculationDesk() {
     setSummary(res.ok ? await res.json() : null);
   }, []);
 
-  const pickPatron = (p) => {
+  const pickPatron = (p, viaQr = false) => {
+    setQrPending(!!(p && viaQr));
     setPatron(p);
     setBook(null);
     setMessage(null);
@@ -28,6 +30,18 @@ export default function CirculationDesk() {
       idStatus(p.id).then((ok) => setIdOk(ok !== false));
     }
   };
+
+  useEffect(() => {
+    if (!initialCard) return;
+    (async () => {
+      const res = await fetch(`/api/admin/search?type=patron&q=${encodeURIComponent(initialCard)}`);
+      const { items = [] } = res.ok ? await res.json() : {};
+      const hit = items.find((i) => i.sub.startsWith(initialCard));
+      if (hit) pickPatron(hit, true);
+      else setMessage({ ok: false, text: `No patron found for card ${initialCard}.` });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialCard]);
 
   const run = (fn, after) =>
     startTransition(async () => {
@@ -61,6 +75,18 @@ export default function CirculationDesk() {
 
       {patron && summary && (
         <div className="mt-4 space-y-4 rounded-xl bg-gray-50 p-4 text-sm text-black">
+          {qrPending && (
+            <div className="rounded-xl border border-blue-300 bg-blue-50 p-3 text-blue-900">
+              <p className="font-semibold">Opened from the patron&apos;s QR card.</p>
+              <p className="text-xs">A QR can be shared or screenshotted. Check their physical ID first.</p>
+              <button
+                onClick={() => setQrPending(false)}
+                className="mt-2 rounded-full bg-black px-4 py-1.5 text-xs font-semibold text-white"
+              >
+                ID checked, continue
+              </button>
+            </div>
+          )}
             {!idOk && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-900">
               <p className="font-semibold">Registered online: ID not yet checked in person.</p>
@@ -97,7 +123,7 @@ export default function CirculationDesk() {
                   </span>
                   <button
                     onClick={() => checkoutHold(h)}
-                    disabled={pending}
+                    disabled={pending || qrPending}
                     className="shrink-0 rounded-full bg-black px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                   >
                     Check out
@@ -154,7 +180,7 @@ export default function CirculationDesk() {
           />
           <button
             onClick={checkoutSelected}
-            disabled={!book || pending}
+            disabled={!book || pending || qrPending}
             className="mt-3 rounded-full bg-black px-6 py-2 text-sm font-semibold text-white disabled:opacity-40"
           >
             {pending ? "Working…" : "Check out"}

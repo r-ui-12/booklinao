@@ -6,7 +6,8 @@ import RenewButton from "./RenewButton";
 
 export const dynamic = "force-dynamic";
 
-export default async function CirculationPage() {
+export default async function CirculationPage({ searchParams }) {
+  const { card } = await searchParams;
   const supabase = supabaseServer();
   const today = todayManila();
 
@@ -38,7 +39,7 @@ export default async function CirculationPage() {
     <main className="mx-auto max-w-5xl p-6">
       <h1 className="mb-4 text-2xl font-bold">Circulation</h1>
 
-      <CirculationDesk />
+        <CirculationDesk initialCard={typeof card === "string" ? card : ""} />
 
       <h2 className="mb-1 text-lg font-bold">All current loans</h2>
       <p className="mb-3 text-xs text-gray-500">
