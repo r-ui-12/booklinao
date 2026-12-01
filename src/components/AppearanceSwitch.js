@@ -27,10 +27,13 @@ export default function AppearanceSwitch() {
     applyTheme(next);
   }
 
+  const idx = Math.max(0, OPTIONS.findIndex(([v]) => v === pref));
+
   return (
     <div className="bl-seg-wrap">
       <p className="bl-side-group">Appearance</p>
       <div className="bl-seg" role="radiogroup" aria-label="Appearance">
+        <span className="bl-seg-pill" style={{ transform: `translateX(calc(${idx} * (100% + 2px)))` }} />
         {OPTIONS.map(([value, label]) => (
           <button
             key={value}

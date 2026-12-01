@@ -60,11 +60,17 @@ export default function PublicNavBar({ patronName }) {
   const [theme, setTheme] = useState("light");
   const [muted, setMuted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const links = patronName ? PATRON_LINKS : VISITOR_LINKS;
 
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
     setMuted(SoundFX.isMuted());
+    try {
+      const off = localStorage.getItem("bl-side-off") === "1";
+      setCollapsed(off);
+      document.documentElement.classList.toggle("bl-side-off", off);
+    } catch {}
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll);
@@ -84,6 +90,14 @@ export default function PublicNavBar({ patronName }) {
     SoundFX.setMuted(next);
     setMuted(next);
   }
+
+  function toggleSide() {
+    const next = !collapsed;
+    setCollapsed(next);
+    document.documentElement.classList.toggle("bl-side-off", next);
+    try { localStorage.setItem("bl-side-off", next ? "1" : "0"); } catch {}
+  }
+
   function goBack() {
     if (window.history.length > 1) router.back();
     else router.push("/");
@@ -194,27 +208,23 @@ export default function PublicNavBar({ patronName }) {
         </div>
       </aside>
 
-      <header className="bl-ptop" style={glass}>
+        <header className="bl-ptop">
         <div className="bl-ptop-left">
-          
+          <button className="bl-icon-btn bl-pcollapse" onClick={toggleSide} aria-label={collapsed ? "Open side panel" : "Close side panel"}>
+            <Icon name="menu" />
+          </button>
+          <Link href="/account" className="bl-userchip">
+            <span className="bl-avatar">{patronName.trim().charAt(0).toUpperCase()}</span>
+            {patronName.split(" ")[0]}
+          </Link>
           <BackButton fallback="/home" roots={["/home", "/catalog", "/account", "/account/card"]} />
-          {pathname === "/home" ? (
-            <span className="bl-ptop-label">{LIBRARY.name}</span>
-          ) : (
+          {pathname !== "/home" && (
             <form action="/catalog" className="bl-ptop-search">
               <input name="q" placeholder="Search books by title, author, or topic" />
               <button type="submit" className="bl-search-go" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
             </form>
           )}
         </div>
-        {patronName ? (
-          <Link href="/account" className="bl-userchip">
-            <span className="bl-avatar">{patronName.trim().charAt(0).toUpperCase()}</span>
-            {patronName.split(" ")[0]}
-          </Link>
-        ) : (
-          <Link href="/signin" className="bl-cta">Sign in</Link>
-        )}
       </header>
         <nav className="bl-tabbar bl-tabbar-p" aria-label="Quick navigation">
         {[

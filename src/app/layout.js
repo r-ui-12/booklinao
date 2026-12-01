@@ -532,6 +532,56 @@ html:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-seg .bl-seg
 }
 html:root:root:root:root:root:root body .bl-seg .bl-seg-btn:active { transform: scale(1.06, .9); }
 
+
+/* ---- softer glass outlines ---- */
+html:root:root:root:root:root:root body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-btn-primary, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-tabbar a, .bl-tool svg):not(.bl-sb-thumb, .bl-tool, .bl-seg-btn) {
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1), inset 1px 1.2px 1px -.5px rgba(255,255,255,.2), 0 8px 22px -10px rgba(2,8,24,.4);
+}
+html:root:root:root:root:root:root body :is(.bl-cta, .bl-btn-primary, .bl-chip.on, .bl-tabbar a.active) {
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.3), inset 1px 1.4px 1px -.5px rgba(255,255,255,.45), 0 12px 30px -12px rgba(138,184,255,.35);
+}
+html:root:root:root:root:root:root:root:root:not([data-theme="dark"]) body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-btn-primary, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-tool svg):not(.bl-sb-thumb, .bl-tool, .bl-seg-btn, .bl-search-go) {
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.4), inset 1px 1.4px 1px -.4px rgba(255,255,255,.7), inset -1px -1.4px 1px -.5px rgba(37,99,235,.1), 0 8px 20px -10px rgba(30,64,140,.3);
+}
+html:root:root:root:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-cta, .bl-btn-primary, .bl-chip.on) {
+  box-shadow: inset 0 0 0 .75px rgba(37,99,235,.2), inset 1px 1.4px 1px -.4px rgba(255,255,255,.7), 0 12px 28px -12px rgba(37,99,235,.4);
+}
+html:root:root:root:root:root:root body .bl-pside {
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.07), inset 1px 1.6px 1px -.5px rgba(255,255,255,.13), 0 24px 60px -20px rgba(2,8,24,.6);
+}
+html:root:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-pside {
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.5), inset 1px 1.6px 1px -.4px rgba(255,255,255,.7), inset -1px -1.6px 1px -.5px rgba(37,99,235,.08), 0 24px 60px -20px rgba(30,64,140,.35);
+}
+
+/* ---- appearance switch: clear liquid-glass pill that slides and bounces ---- */
+.bl-seg { position: relative; }
+.bl-seg .bl-seg-btn { position: relative; z-index: 1; }
+.bl-seg-pill {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 12px) / 3); border-radius: 999px; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.03));
+  -webkit-backdrop-filter: blur(3px) saturate(1.8) brightness(1.1); backdrop-filter: blur(3px) saturate(1.8) brightness(1.1);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.25), inset 0 1px 1px rgba(255,255,255,.45), 0 6px 14px -6px rgba(0,0,0,.3);
+  transition: transform .7s cubic-bezier(.3,1.9,.5,1);
+}
+html:root:root:root:root:root:root:root:root body .bl-seg .bl-seg-btn.on,
+html:root:root:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-seg .bl-seg-btn.on { background: transparent; box-shadow: none; }
+.bl-seg:active .bl-seg-pill { filter: brightness(1.15); }
+
+/* ---- patron top bar: no panel, just floating controls ---- */
+html:root:root:root:root:root:root body .bl-ptop {
+  position: relative; height: auto; padding: 16px 28px 0; justify-content: flex-start;
+  background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+/* ---- collapsible side panel (desktop) ---- */
+@media (min-width: 961px) {
+  html:root:root:root:root:root:root body .bl-pside { transition: transform .75s cubic-bezier(.34,1.45,.5,1), opacity .35s ease; }
+  html.bl-side-off:root:root:root:root:root:root body .bl-pside { transform: translateX(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+  html:root:root body .bl-page { transition: padding-left .75s cubic-bezier(.34,1.45,.5,1); }
+  html.bl-side-off:root:root body .bl-page { padding-left: 0; }
+}
+@media (max-width: 960px) { .bl-pcollapse { display: none !important; } }
+
 `;
 
 export default function RootLayout({ children }) {

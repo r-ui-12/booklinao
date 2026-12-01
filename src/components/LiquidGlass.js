@@ -5,7 +5,7 @@ import { useEffect } from "react";
 const SELECTOR = [
   "button", "input[type='submit']", "[role='button']",
   ".bl-btn", ".bl-cta", ".bl-chip", ".bl-icon-btn", ".bl-userchip", ".bl-search-go",
-  ".bl-tabbar", ".bl-card", ".bl-notice", ".bl-pside", ".bl-gchat", ".bl-avail", ".bl-auth-card",
+  ".bl-tabbar", ".bl-notice", ".bl-pside", ".bl-gchat", ".bl-avail", ".bl-auth-card",
 ].join(",");
 const SKIP = ".bl-sb-thumb, .bl-tool, .bl-seg-btn";
 // children of these can't refract (browsers can't nest backdrop filters), so skip them
