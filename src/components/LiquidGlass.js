@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 const SELECTOR =
-  "button, input[type='submit'], [role='button'], .bl-btn, .bl-cta, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-search-go, .bl-tabbar a, .bl-tool svg";
+  "button, input[type='submit'], [role='button'], .bl-btn, .bl-cta, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-search-go, .bl-tabbar, .bl-tool svg";
 const SKIP = ".bl-sb-thumb, .bl-tool";
 const NS = "http://www.w3.org/2000/svg";
 

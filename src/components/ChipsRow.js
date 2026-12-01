@@ -38,6 +38,7 @@ export default function ChipsRow({ children }) {
     e.preventDefault();
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
+    rowRef.current.style.scrollBehavior = "auto";
     drag.current = { startX: e.clientX, startLeft: rowRef.current.scrollLeft };
     setGrip(true);
   };
@@ -49,7 +50,7 @@ export default function ChipsRow({ children }) {
     if (travel <= 0) return;
     row.scrollLeft = drag.current.startLeft + ((e.clientX - drag.current.startX) / travel) * max;
   };
-  const onUp = () => { drag.current = null; setGrip(false); };
+  const onUp = () => { drag.current = null; setGrip(false); if (rowRef.current) rowRef.current.style.scrollBehavior = ""; };
   const onTrack = (e) => {
     if (e.target !== e.currentTarget) return;
     const rect = e.currentTarget.getBoundingClientRect();

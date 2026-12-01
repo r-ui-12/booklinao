@@ -394,6 +394,58 @@ html:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search)
 }
 html:root:root:root:root body .bl-tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, transparent, rgba(6,12,32,.55)); box-shadow: none; border: 0; }
 
+/* ============ V5 FIXES ============ */
+
+/* (4) Light mode: replace the old light-blue page gradient with the dusk-navy one */
+html:root:root:root:not([data-theme="dark"]) body::before {
+  background:
+    radial-gradient(60% 50% at 8% 4%, rgba(70,120,230,.34), transparent 70%),
+    radial-gradient(50% 45% at 96% 24%, rgba(40,150,210,.20), transparent 70%),
+    radial-gradient(55% 50% at 72% 100%, rgba(90,110,230,.26), transparent 70%),
+    linear-gradient(165deg, #1a2d58 0%, #13244a 50%, #0e1b3a 100%);
+}
+
+/* (1) Main search bar: remove the harsh inner box and extra outlines */
+html:root:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) input {
+  border: 0 !important; outline: none !important; box-shadow: none !important; background: transparent !important;
+}
+html:root:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) {
+  background: rgba(8,16,42,.22);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12), 0 14px 32px -16px rgba(2,8,24,.55);
+}
+html:root:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search):focus-within {
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.28), 0 0 0 4px rgba(138,184,255,.12), 0 14px 32px -16px rgba(2,8,24,.55);
+}
+
+/* (2) Chips scrollbar: translucent glass + bigger grab area */
+html:root:root:root:root body .bl-sb-track {
+  height: 12px; border: 0; background: rgba(255,255,255,.05);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12);
+}
+html:root:root:root:root body .bl-sb-thumb {
+  top: -3px; bottom: -3px; border: 0; background: rgba(255,255,255,.10);
+  -webkit-backdrop-filter: blur(6px) saturate(170%); backdrop-filter: blur(6px) saturate(170%);
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.35), inset 0 1px 1px rgba(255,255,255,.4), 0 4px 14px -4px rgba(2,8,24,.5);
+}
+html:root:root:root:root body .bl-sb-thumb::before { content: ""; position: absolute; inset: -10px 0; } /* invisible, makes it easy to grab */
+
+/* (3) Mobile bottom nav: ONE floating rounded liquid-glass block */
+@media (max-width: 760px) {
+  html:root:root:root:root body .bl-tabbar {
+    position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto;
+    padding: 8px; gap: 4px; border: 0; border-radius: 30px; background: transparent;
+    -webkit-backdrop-filter: blur(10px) saturate(170%); backdrop-filter: blur(10px) saturate(170%);
+    box-shadow: inset 0 0 0 .75px rgba(255,255,255,.22), inset 1px 1.4px 1px -.4px rgba(255,255,255,.5), inset -1px -1.4px 1px -.6px rgba(255,255,255,.22), 0 18px 40px -12px rgba(2,8,24,.6);
+  }
+  html:root:root:root:root:root body .bl-tabbar :is(a, button) {
+    background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    border-radius: 22px; text-shadow: none;
+  }
+  html:root:root:root:root:root body .bl-tabbar a.active {
+    background: rgba(255,255,255,.10); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.28); font-weight: 700;
+  }
+}
+  
 `;
 
 export default function RootLayout({ children }) {
