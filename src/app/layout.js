@@ -553,19 +553,40 @@ html:root:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-pside 
   box-shadow: inset 0 0 0 .5px rgba(255,255,255,.5), inset 1px 1.6px 1px -.4px rgba(255,255,255,.7), inset -1px -1.6px 1px -.5px rgba(37,99,235,.08), 0 24px 60px -20px rgba(30,64,140,.35);
 }
 
-/* ---- appearance switch: crystal-clear pill, snappy bounce ---- */
+/* ---- appearance switch: clear liquid-glass pill, springy back-and-forth ---- */
 html:root:root:root:root:root:root body .bl-seg {
-  position: relative; background: transparent; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14);
+  position: relative; background: transparent; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.07);
 }
 .bl-seg .bl-seg-btn { position: relative; z-index: 1; }
 .bl-seg-pill {
   position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 12px) / 3); border-radius: 999px; z-index: 0; pointer-events: none;
   background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
-  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.45), inset 1px 1.5px 1px -.4px rgba(255,255,255,.8), inset -1px -1.5px 1px -.5px rgba(255,255,255,.3), 0 4px 10px -6px rgba(0,0,0,.18);
-  transition: transform .42s cubic-bezier(.3,2.1,.45,1);
+  box-shadow: inset 0 1px 6px rgba(255,255,255,.07), 0 4px 10px -6px rgba(0,0,0,.2);
+  transition: transform .5s cubic-bezier(.3,1.7,.5,1), scale .35s cubic-bezier(.34,1.8,.5,1);
 }
+/* real spring: overshoots, swings slightly back, then settles (browsers that support linear()) */
+@supports (transition-timing-function: linear(0, 1)) {
+  .bl-seg-pill {
+    transition: transform .7s linear(0, 0.05, 0.181, 0.359, 0.558, 0.753, 0.926, 1.066, 1.167, 1.228, 1.253, 1.247, 1.219, 1.177, 1.127, 1.077, 1.031, 0.993, 0.964, 0.946, 0.937, 0.936, 0.942, 0.952, 0.964, 0.977, 0.989, 0.999, 1.007, 1.013, 1.016, 1.016, 1.015, 1.013, 1.01, 1.007, 1),
+                scale .35s cubic-bezier(.34,1.8,.5,1);
+  }
+}
+/* specular edge light: bright top-left and bottom-right, nearly invisible elsewhere */
+.bl-seg-pill::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(rgba(255,255,255,.14) 0deg, rgba(255,255,255,.1) 90deg, rgba(255,255,255,.34) 135deg, rgba(255,255,255,.06) 200deg, rgba(255,255,255,.1) 270deg, rgba(255,255,255,.5) 315deg, rgba(255,255,255,.14) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+html:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-seg-pill::before {
+  background: conic-gradient(rgba(15,35,71,.12) 0deg, rgba(15,35,71,.1) 90deg, rgba(15,35,71,.22) 135deg, rgba(15,35,71,.06) 200deg, rgba(255,255,255,.9) 270deg, rgba(255,255,255,1) 315deg, rgba(15,35,71,.12) 360deg);
+}
+html:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-seg { box-shadow: inset 0 0 0 .5px rgba(15,35,71,.08); }
+/* pressing the switch squashes the glass a little (interactive glass) */
+.bl-seg:active .bl-seg-pill { scale: 1.07 .9; }
 html:root:root:root:root:root:root:root:root body .bl-seg .bl-seg-btn.on,
 html:root:root:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-seg .bl-seg-btn.on { background: transparent; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .bl-seg-pill { transition: none !important; } }
 
 /* ---- patron top bar: no panel, just floating controls ---- */
 html:root:root:root:root:root:root body .bl-ptop {

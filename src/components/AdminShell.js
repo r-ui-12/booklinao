@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
-import ThemeToggle from "./ThemeToggle";
+import AppearanceSwitch from "./AppearanceSwitch";
 import BackButton from "./BackButton";
 
 const ICONS = {
@@ -79,6 +79,7 @@ export default function AdminShell({ name, logout, children }) {
             </div>
           ))}
         </nav>
+        <AppearanceSwitch />
         <Link href="/" className="bl-side-foot">View public site ↗</Link>
       </aside>
 
@@ -97,7 +98,7 @@ export default function AdminShell({ name, logout, children }) {
             <p className="bl-top-title">{current?.[1] ?? "Staff console"}</p>
           </div>
           <div className="bl-top-right">
-            <ThemeToggle />
+            
             <form action={logout}>
               <button className="bl-btn bl-btn-sm">Sign out</button>
             </form>
