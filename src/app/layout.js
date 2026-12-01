@@ -1,5 +1,6 @@
 import "./globals.css";
 import SiteExtras from "@/components/SiteExtras";
+import LiquidGlass from "@/components/LiquidGlass";
 
 export const metadata = {
   title: "BookLinao — Bolinao Municipal Library",
@@ -331,52 +332,7 @@ html:root:root:root body .bl-card:hover { box-shadow: inset 0 0 0 1px rgba(255,2
 html:root:root:root body :is(.bl-pside, .bl-side) { background: color-mix(in srgb, var(--side-bg) 80%, transparent); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%); border-right: 0; box-shadow: inset -1px 0 0 rgba(255,255,255,.08); }
 html:root:root:root body :is(.bl-ptop, .bl-vtop) { border-bottom: 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,.09); }
 
-/* ============ V3: LIQUID GLASS BUTTONS: colorless, color comes from what's behind ============ */
-html:root:root:root:root body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-btn-primary, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-search-go, .bl-tabbar a, .bl-tabbar button, .bl-tool svg):not(.bl-sb-thumb) {
-  color: var(--text); border: 1px solid transparent;
-  background:
-    radial-gradient(130% 150% at 18% -10%, rgba(255,255,255,.34), rgba(255,255,255,0) 46%),
-    linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
-  -webkit-backdrop-filter: blur(22px) saturate(200%); backdrop-filter: blur(22px) saturate(200%);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.20), inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.10), 0 10px 26px -10px rgba(2,8,24,.55);
-  text-shadow: 0 1px 2px rgba(2,8,24,.35);
-  transition: transform .55s cubic-bezier(.34,1.7,.5,1), box-shadow .3s ease, background .3s ease, filter .25s ease;
-}
-/* "primary" / selected = brighter glass, not a color fill */
-html:root:root:root:root body :is(.bl-cta, .bl-btn-primary, .bl-chip.on, .bl-tabbar a.active) {
-  background:
-    radial-gradient(130% 150% at 18% -10%, rgba(255,255,255,.55), rgba(255,255,255,0) 48%),
-    linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.09));
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -1px 0 rgba(255,255,255,.14), 0 14px 32px -10px rgba(138,184,255,.38);
-}
-/* filled Tailwind buttons (admin) become glass too; danger keeps only a soft red label */
-html:root:root:root:root body :is(button, a, input[type="submit"]):is(.bg-black, .bg-gray-900, .bg-blue-600, .bg-blue-500, .bg-indigo-600, .bg-green-600, .bg-emerald-600, .bg-red-600, .bg-red-500, .bg-white) {
-  background:
-    radial-gradient(130% 150% at 18% -10%, rgba(255,255,255,.34), rgba(255,255,255,0) 46%),
-    linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
-  color: var(--text);
-}
-html:root:root:root:root body :is(button, a):is(.bg-red-600, .bg-red-500) { color: #ffc2c2; }
-@media (hover: hover) {
-  html:root:root:root:root body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-search-go):hover:not(:disabled) { transform: translateY(-2px) scale(1.05); filter: brightness(1.12); }
-}
-html:root:root:root:root body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-search-go, .bl-tabbar a, .bl-tabbar button):active:not(:disabled) { transform: scale(.92); transition-duration: .12s; }
-html:root:root:root body button:disabled { opacity: .45; }
 
-/* sidebar rows: invisible until hovered/active, then glass (Apple-style) */
-html:root:root:root body :is(.bl-pside, .bl-side) :is(.bl-side-nav a, .bl-tool) {
-  border: 1px solid transparent; border-radius: 16px; background: transparent; box-shadow: none;
-  transition: transform .55s cubic-bezier(.34,1.7,.5,1), background .25s ease, box-shadow .3s ease;
-}
-html:root:root:root body :is(.bl-pside, .bl-side) :is(.bl-side-nav a, .bl-tool):hover,
-html:root:root:root body :is(.bl-pside, .bl-side) .bl-side-nav a.active {
-  transform: translateX(3px) scale(1.02);
-  background: radial-gradient(130% 150% at 18% -10%, rgba(255,255,255,.3), rgba(255,255,255,0) 46%), linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
-  -webkit-backdrop-filter: blur(20px) saturate(190%); backdrop-filter: blur(20px) saturate(190%);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 1.5px 0 rgba(255,255,255,.5), 0 8px 20px -10px rgba(2,8,24,.5);
-}
-html:root:root:root body :is(.bl-pside, .bl-side) :is(.bl-side-nav a, .bl-tool):active { transform: scale(.95); transition-duration: .12s; }
-html:root:root:root body .bl-tool:hover svg { transform: scale(1.12) rotate(-6deg); }
 
 /* ============ V3: spacing ============ */
 html:root:root:root body .bl-cat-head { margin-bottom: 28px; }
@@ -400,6 +356,44 @@ html:root:root:root body .bl-actions { gap: 14px; }
   html:root:root:root body .bl-tabbar :is(a, button) { padding: 8px 6px; border-radius: 16px; }
 }
 
+/* ============ V4: LIQUID GLASS: no fill, thin rim, behaves like liquid ============ */
+html:root:root:root:root body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-btn-primary, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-search-go, .bl-tabbar a, .bl-tool svg):not(.bl-sb-thumb, .bl-tool) {
+  color: var(--text); background: transparent; border: 0;
+  /* fallback for Safari/Firefox; Chrome upgrades this to real refraction via LiquidGlass.js */
+  -webkit-backdrop-filter: blur(10px) saturate(170%); backdrop-filter: blur(10px) saturate(170%);
+  box-shadow:
+    inset 0 0 0 .75px rgba(255,255,255,.22),
+    inset 1px 1.2px 1px -.4px rgba(255,255,255,.5),
+    inset -1px -1.2px 1px -.6px rgba(255,255,255,.22),
+    0 8px 22px -8px rgba(2,8,24,.45);
+  text-shadow: 0 1px 2px rgba(2,8,24,.4);
+  transition: transform .6s cubic-bezier(.34,1.8,.5,1), box-shadow .3s ease;
+}
+/* selected / primary: same glass, just a brighter rim (no color fill) */
+html:root:root:root:root body :is(.bl-cta, .bl-btn-primary, .bl-chip.on, .bl-tabbar a.active) {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 1px 1.4px 1px -.4px rgba(255,255,255,.8), inset -1px -1.4px 1px -.6px rgba(255,255,255,.35), 0 12px 30px -10px rgba(138,184,255,.4);
+}
+@media (hover: hover) {
+  html:root:root:root:root body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-search-go):hover:not(:disabled) { transform: translateY(-1px) scale(1.06); }
+}
+/* liquid squish on press, springs back on release */
+html:root:root:root:root body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-search-go, .bl-tabbar a):active:not(:disabled) { transform: scale(1.09, .88); transition-duration: .15s; }
+html:root:root:root body button:disabled { opacity: .45; }
+
+/* sidebar: flat rows again; only the circles behind the icons are liquid glass */
+html:root:root:root body .bl-tool svg { transition: transform .6s cubic-bezier(.34,1.8,.5,1); }
+html:root:root:root body .bl-tool:hover svg { transform: scale(1.12) rotate(-6deg); }
+html:root:root:root body .bl-tool:active svg { transform: scale(1.08, .88); }
+html:root:root:root:root body :is(.bl-pside, .bl-side) { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--side-bg) 92%, transparent); }
+
+/* containers can't hold glass children (browsers can't nest refraction), so keep them clear */
+html:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) {
+  -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(6,14,38,.30);
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.2), inset 0 1px 1px rgba(255,255,255,.25), 0 10px 26px -10px rgba(2,8,24,.5);
+}
+html:root:root:root:root body .bl-tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, transparent, rgba(6,12,32,.55)); box-shadow: none; border: 0; }
+
 `;
 
 export default function RootLayout({ children }) {
@@ -417,6 +411,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         {children}
+        <LiquidGlass />
         <SiteExtras />
       </body>
     </html>
