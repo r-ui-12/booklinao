@@ -553,19 +553,19 @@ html:root:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-pside 
   box-shadow: inset 0 0 0 .5px rgba(255,255,255,.5), inset 1px 1.6px 1px -.4px rgba(255,255,255,.7), inset -1px -1.6px 1px -.5px rgba(37,99,235,.08), 0 24px 60px -20px rgba(30,64,140,.35);
 }
 
-/* ---- appearance switch: clear liquid-glass pill that slides and bounces ---- */
-.bl-seg { position: relative; }
+/* ---- appearance switch: crystal-clear pill, snappy bounce ---- */
+html:root:root:root:root:root:root body .bl-seg {
+  position: relative; background: transparent; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14);
+}
 .bl-seg .bl-seg-btn { position: relative; z-index: 1; }
 .bl-seg-pill {
   position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 12px) / 3); border-radius: 999px; z-index: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.03));
-  -webkit-backdrop-filter: blur(3px) saturate(1.8) brightness(1.1); backdrop-filter: blur(3px) saturate(1.8) brightness(1.1);
-  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.25), inset 0 1px 1px rgba(255,255,255,.45), 0 6px 14px -6px rgba(0,0,0,.3);
-  transition: transform .7s cubic-bezier(.3,1.9,.5,1);
+  background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.45), inset 1px 1.5px 1px -.4px rgba(255,255,255,.8), inset -1px -1.5px 1px -.5px rgba(255,255,255,.3), 0 4px 10px -6px rgba(0,0,0,.18);
+  transition: transform .42s cubic-bezier(.3,2.1,.45,1);
 }
 html:root:root:root:root:root:root:root:root body .bl-seg .bl-seg-btn.on,
 html:root:root:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-seg .bl-seg-btn.on { background: transparent; box-shadow: none; }
-.bl-seg:active .bl-seg-pill { filter: brightness(1.15); }
 
 /* ---- patron top bar: no panel, just floating controls ---- */
 html:root:root:root:root:root:root body .bl-ptop {
@@ -581,6 +581,27 @@ html:root:root:root:root:root:root body .bl-ptop {
   html.bl-side-off:root:root body .bl-page { padding-left: 0; }
 }
 @media (max-width: 960px) { .bl-pcollapse { display: none !important; } }
+
+
+/* ---- admin: floating glass side panel + floating top controls ---- */
+html:root:root:root:root:root:root body .bl-top {
+  position: relative; background: transparent; border: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; padding: 16px 28px 0;
+}
+@media (min-width: 961px) {
+  html:root:root:root:root:root:root body .bl-side {
+    top: 12px; height: calc(100vh - 24px); width: 256px; margin: 12px 0 12px 12px; padding: 20px 14px; border: 0; border-radius: 30px;
+    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: inset 0 0 0 .5px rgba(255,255,255,.07), inset 1px 1.6px 1px -.5px rgba(255,255,255,.13), 0 24px 60px -20px rgba(2,8,24,.6);
+    transition: margin-left .75s cubic-bezier(.34,1.45,.5,1), opacity .35s ease;
+  }
+  html:root:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-side {
+    background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.28));
+    box-shadow: inset 0 0 0 .5px rgba(255,255,255,.5), inset 1px 1.6px 1px -.4px rgba(255,255,255,.7), inset -1px -1.6px 1px -.5px rgba(37,99,235,.08), 0 24px 60px -20px rgba(30,64,140,.35);
+  }
+  html.bl-side-off:root:root:root:root:root:root body .bl-side { margin-left: -280px; opacity: 0; pointer-events: none; }
+}
 
 `;
 

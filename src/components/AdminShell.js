@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import BackButton from "./BackButton";
@@ -37,6 +37,24 @@ function Icon({ name }) {
 export default function AdminShell({ name, logout, children }) {
   const pathname = usePathname() ?? "";
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    try {
+      const off = localStorage.getItem("bl-side-off") === "1";
+      setCollapsed(off);
+      document.documentElement.classList.toggle("bl-side-off", off);
+    } catch {}
+  }, []);
+  function toggleSide() {
+    const next = !collapsed;
+    setCollapsed(next);
+    document.documentElement.classList.toggle("bl-side-off", next);
+    try { localStorage.setItem("bl-side-off", next ? "1" : "0"); } catch {}
+  }
+  function onMenu() {
+    if (window.matchMedia("(max-width: 960px)").matches) setOpen(true);
+    else toggleSide();
+  }
 
   const current = GROUPS.flatMap((g) => g.items)
     .filter(([href]) => pathname === href || pathname.startsWith(href + "/"))
@@ -67,7 +85,11 @@ export default function AdminShell({ name, logout, children }) {
       <div className="bl-main-col">
         <header className="bl-top">
           <div className="bl-top-left">
-            <button className="bl-icon-btn bl-side-toggle" onClick={() => setOpen(true)} aria-label="Open menu">☰</button>
+            <button className="bl-icon-btn bl-side-btn" onClick={onMenu} aria-label="Toggle menu">☰</button>
+            <span className="bl-userchip">
+              <span className="bl-avatar">{(name ?? "?").trim().charAt(0).toUpperCase()}</span>
+              {name}
+            </span>
             <BackButton
               fallback="/admin/circulation"
               roots={["/admin/circulation", "/admin/reservations", "/admin/books", "/admin/patrons", "/admin/analytics", "/admin/reports", "/admin/sms"]}
@@ -76,10 +98,6 @@ export default function AdminShell({ name, logout, children }) {
           </div>
           <div className="bl-top-right">
             <ThemeToggle />
-            <span className="bl-user">
-              <span className="bl-avatar">{(name ?? "?").trim().charAt(0).toUpperCase()}</span>
-              <span className="bl-user-name">{name}</span>
-            </span>
             <form action={logout}>
               <button className="bl-btn bl-btn-sm">Sign out</button>
             </form>
