@@ -2,9 +2,14 @@
 
 import { useEffect } from "react";
 
-const SELECTOR =
-  "button, input[type='submit'], [role='button'], .bl-btn, .bl-cta, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-search-go, .bl-tabbar, .bl-tool svg";
-const SKIP = ".bl-sb-thumb, .bl-tool";
+const SELECTOR = [
+  "button", "input[type='submit']", "[role='button']",
+  ".bl-btn", ".bl-cta", ".bl-chip", ".bl-icon-btn", ".bl-userchip", ".bl-search-go",
+  ".bl-tabbar", ".bl-card", ".bl-notice", ".bl-pside", ".bl-gchat", ".bl-avail", ".bl-auth-card",
+].join(",");
+const SKIP = ".bl-sb-thumb, .bl-tool, .bl-seg-btn";
+// children of these can't refract (browsers can't nest backdrop filters), so skip them
+const NESTED = ".bl-pside, .bl-tabbar, .bl-card, .bl-gchat, .bl-notice, .bl-auth-card, .bl-ptop, .bl-vtop";
 const NS = "http://www.w3.org/2000/svg";
 
 function parseRadius(v, w, h) {
@@ -70,14 +75,16 @@ export default function LiquidGlass() {
       if (!el.isConnected) return;
       const rect = el.getBoundingClientRect();
       const w = Math.round(rect.width), h = Math.round(rect.height);
-      if (w < 16 || h < 16 || w > 720 || h > 420) return;
+      if (w < 16 || h < 16 || w > 760 || h > 1200) return;
+      if (rect.bottom < -300 || rect.top > window.innerHeight + 300) return; // applied later by IntersectionObserver
       const r = Math.min(parseRadius(getComputedStyle(el).borderTopLeftRadius, w, h), w / 2, h / 2);
       const key = `${w}x${h}x${Math.round(r)}`;
       if (el.__lgKey === key) return;
       el.__lgKey = key;
 
       const id = el.__lgId || (el.__lgId = "lg" + ++counter);
-      const b = Math.max(6, Math.min(16, Math.min(w, h) * 0.34));
+      const small = Math.min(w, h);
+      const b = small > 120 ? Math.min(24, Math.max(14, small * 0.08)) : Math.max(6, Math.min(16, small * 0.34));
       let f = document.getElementById(id);
       if (!f) {
         f = document.createElementNS(NS, "filter");
@@ -102,7 +109,7 @@ export default function LiquidGlass() {
       im.setAttribute("x", "0"); im.setAttribute("y", "0");
       im.setAttribute("width", String(w)); im.setAttribute("height", String(h));
       im.setAttribute("href", makeMap(w, h, r, b));
-      f.querySelector("feDisplacementMap").setAttribute("scale", String(Math.round(b * 1.6)));
+      f.querySelector("feDisplacementMap").setAttribute("scale", String(Math.round(b * 2)));
 
       const val = `url(#${id}) blur(1.5px) saturate(1.7) brightness(1.06)`;
       el.style.setProperty("backdrop-filter", val);
@@ -110,12 +117,18 @@ export default function LiquidGlass() {
     }
 
     const ro = new ResizeObserver((entries) => entries.forEach((e) => apply(e.target)));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && apply(e.target)),
+      { rootMargin: "300px" }
+    );
 
     function scan() {
       raf = 0;
       document.querySelectorAll(SELECTOR).forEach((el) => {
-        if (el.matches(SKIP) || el.closest(".bl-sb-track")) return;
-        if (!seen.has(el)) { seen.add(el); ro.observe(el); }
+        if (el.matches(SKIP)) return;
+        if (el.parentElement && el.parentElement.closest(NESTED)) return;
+        if (el.closest(".bl-sb-track")) return;
+        if (!seen.has(el)) { seen.add(el); ro.observe(el); io.observe(el); }
       });
       owners.forEach((el, id) => {
         if (!el.isConnected) { document.getElementById(id)?.remove(); owners.delete(id); }
@@ -127,7 +140,7 @@ export default function LiquidGlass() {
     const mo = new MutationObserver(schedule);
     mo.observe(document.body, { childList: true, subtree: true });
 
-    return () => { mo.disconnect(); ro.disconnect(); svg.remove(); };
+    return () => { mo.disconnect(); ro.disconnect(); io.disconnect(); svg.remove(); };
   }, []);
 
   return null;

@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 // Runs before the page paints so there is no flash of the wrong theme.
-const themeScript = `try{var t=localStorage.getItem('bl-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}`;
+const themeScript = `try{var d=document.documentElement,m=window.matchMedia('(prefers-color-scheme: dark)'),p=localStorage.getItem('bl-theme')||'light';d.dataset.theme=(p==='dark'||(p==='system'&&m.matches))?'dark':'light';d.dataset.themePref=p;m.addEventListener('change',function(){if((localStorage.getItem('bl-theme')||'light')==='system'){d.dataset.theme=m.matches?'dark':'light'}})}catch(e){document.documentElement.dataset.theme='light'}`;
 
 export const viewport = {
   width: "device-width",
@@ -445,7 +445,93 @@ html:root:root:root:root body .bl-sb-thumb::before { content: ""; position: abso
     background: rgba(255,255,255,.10); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.28); font-weight: 700;
   }
 }
-  
+
+/* ============ V6 ============ */
+
+/* ---- LIGHT MODE: genuinely light, blue, gradient ---- */
+html:root:root:root:root:root:not([data-theme="dark"]) {
+  color-scheme: light;
+  --bg: #dbe9ff; --surface: rgba(255,255,255,.62); --surface-2: rgba(255,255,255,.45);
+  --text: #0f2347; --muted: #4b5f86; --line: rgba(37,99,235,.16);
+  --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: rgba(37,99,235,.12); --on-primary: #ffffff;
+  --accent: #0ea5e9; --ok: #059669;
+  --shadow: 0 24px 60px -20px rgba(30,64,140,.38); --shadow-sm: 0 10px 28px -12px rgba(30,64,140,.3);
+  --nav-glass: rgba(226,237,255,.55);
+  --hero-bg: transparent; --hero-text: #0f2347; --hero-sub: #44587f;
+  --glow: rgba(37,99,235,.3);
+  --side-bg: rgba(255,255,255,.4); --side-text: #12285a; --side-muted: #4a5f86;
+  --side-hover: rgba(255,255,255,.55); --side-active: rgba(255,255,255,.75);
+  --side-accent: #2563eb; --side-line: rgba(37,99,235,.14);
+  background-color: #c9dcff; background-image: none;
+}
+html:root:root:root:root:root:not([data-theme="dark"]) body::before {
+  background:
+    radial-gradient(60% 50% at 8% 4%, rgba(255,255,255,.85), transparent 65%),
+    radial-gradient(50% 45% at 96% 22%, rgba(96,165,250,.50), transparent 70%),
+    radial-gradient(55% 55% at 70% 100%, rgba(129,140,248,.38), transparent 70%),
+    linear-gradient(165deg, #e8f1ff 0%, #c6dcff 48%, #a4c4fb 100%);
+}
+html:root:root:root:root:root:not([data-theme="dark"]) body .bl-hero h1 {
+  background: linear-gradient(180deg, #0f2347 20%, #1d4ed8 100%); -webkit-background-clip: text; background-clip: text;
+}
+/* light-mode glass: transparent fill, bright rim, soft blue shadow */
+html:root:root:root:root:root:not([data-theme="dark"]) body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-btn-primary, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-search-go, .bl-tool svg):not(.bl-sb-thumb, .bl-tool, .bl-seg-btn) {
+  color: var(--text); text-shadow: none; background: transparent;
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.9), inset 1px 1.4px 1px -.3px #fff, inset -1px -1.4px 1px -.4px rgba(37,99,235,.28), 0 10px 24px -10px rgba(30,64,140,.45);
+}
+html:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-cta, .bl-btn-primary, .bl-chip.on) {
+  box-shadow: inset 0 0 0 1.25px rgba(37,99,235,.38), inset 1px 1.4px 1px -.3px #fff, inset -1px -1.4px 1px -.4px rgba(37,99,235,.3), 0 12px 28px -8px rgba(37,99,235,.5);
+}
+html:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-card, .bl-notice, .bl-avail, .bl-step, .bl-auth-card, .bl-gchat, .bl-admin .overflow-x-auto) {
+  background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.34));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.75), inset 0 1px 0 #fff, 0 18px 40px -18px rgba(37,99,235,.38);
+}
+html:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-search, .bl-search-light, .bl-ptop-search) {
+  background: rgba(255,255,255,.35);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.85), 0 14px 32px -16px rgba(37,99,235,.4);
+}
+@media (max-width: 760px) {
+  html:root:root:root:root:root:not([data-theme="dark"]) body .bl-tabbar {
+    box-shadow: inset 0 0 0 .75px rgba(255,255,255,.9), inset 1px 1.4px 1px -.3px #fff, inset -1px -1.4px 1px -.4px rgba(37,99,235,.25), 0 18px 40px -14px rgba(30,64,140,.5);
+  }
+}
+
+/* ---- Patron side panel: floating rounded liquid-glass block ---- */
+html:root:root:root:root:root body .bl-pside {
+  left: 12px; top: 12px; bottom: 12px; width: 256px; border: 0; border-radius: 30px; padding: 20px 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+  -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.22), inset 1px 1.6px 1px -.4px rgba(255,255,255,.45), inset -1px -1.6px 1px -.6px rgba(255,255,255,.18), 0 24px 60px -20px rgba(2,8,24,.6);
+}
+html:root:root:root:root:root:not([data-theme="dark"]) body .bl-pside {
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.28));
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.9), inset 1px 1.6px 1px -.3px #fff, inset -1px -1.6px 1px -.4px rgba(37,99,235,.22), 0 24px 60px -20px rgba(30,64,140,.45);
+}
+html:root:root:root:root:root body .bl-pside .bl-side-nav a { border-radius: 16px; }
+html:root:root:root:root:root body .bl-pside .bl-side-nav a.active { background: var(--side-active); box-shadow: none; color: var(--side-text); }
+@media (max-width: 960px) {
+  html:root:root:root:root:root body .bl-pside:not(.open) { transform: translateX(calc(-100% - 24px)); }
+}
+
+/* ---- Appearance switch (System / Light / Dark) ---- */
+.bl-seg-wrap { padding-top: 14px; }
+.bl-seg { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 .75px rgba(255,255,255,.25), inset 0 1px 3px rgba(0,0,0,.2); }
+html:root:root:root:root:root:root body .bl-seg .bl-seg-btn {
+  flex: 1; border: 0; background: transparent; box-shadow: none; text-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  color: var(--side-muted); padding: 9px 6px; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  transition: transform .5s cubic-bezier(.34,1.8,.5,1), background .3s ease, color .3s ease, box-shadow .3s ease;
+}
+html:root:root:root:root:root:root body .bl-seg .bl-seg-btn.on {
+  color: var(--side-text); background: rgba(255,255,255,.14);
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.4), inset 0 1px 1px rgba(255,255,255,.5), 0 4px 12px -4px rgba(2,8,24,.4);
+}
+html:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-seg .bl-seg-btn.on {
+  background: rgba(255,255,255,.75);
+  box-shadow: inset 0 0 0 .75px #fff, 0 4px 12px -4px rgba(37,99,235,.35);
+}
+html:root:root:root:root:root:root body .bl-seg .bl-seg-btn:active { transform: scale(1.06, .9); }
+
 `;
 
 export default function RootLayout({ children }) {

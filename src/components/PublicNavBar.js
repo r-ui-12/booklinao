@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
+import AppearanceSwitch from "./AppearanceSwitch";
 import BackButton from "./BackButton";
 import { SoundFX } from "@/lib/sound";
 import { LIBRARY } from "@/lib/library";
@@ -189,10 +190,7 @@ export default function PublicNavBar({ patronName }) {
             <Icon name={muted ? "soundOff" : "soundOn"} />
             {muted ? "Sound off" : "Sound on"}
           </button>
-          <button className="bl-tool" onClick={flipTheme}>
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-            {theme === "dark" ? "Light mode" : "Dark mode"}
-          </button>
+          <AppearanceSwitch />
         </div>
       </aside>
 

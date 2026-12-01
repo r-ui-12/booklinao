@@ -23,12 +23,12 @@ if (typeof window !== "undefined") {
   const unlock = () => { getCtx(); };
   ["pointerdown", "keydown", "touchstart"].forEach((ev) => window.addEventListener(ev, unlock, { once: true, passive: true }));
 }
-function tone(freq, dur = 0.16, vol = 0.12, { to = null, delay = 0, cut = 2600 } = {}) {
+function tone(freq, dur = 0.16, vol = 0.12, { to = null, delay = 0, cut = 2600, type = "triangle" } = {}) {
   try {
     const c = getCtx(); if (!c || !master) return;
     const t = c.currentTime + delay;
     const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
-    o.type = "triangle"; o.frequency.setValueAtTime(freq, t);
+    o.type = type; o.frequency.setValueAtTime(freq, t);
     if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
     f.type = "lowpass"; f.frequency.value = cut;
     const peak = Math.min(vol * 3.2, 0.5);
@@ -48,9 +48,12 @@ export const SoundFX = {
   toggle:  () => play(() => tone(330, 0.1, 0.1, { to: 450 })),
   card:    () => play(() => tone(392, 0.18, 0.09, { to: 587 })),
   hover:   () => play(() => tone(660, 0.07, 0.04)),
-    hoverBook: () => play(() => {
-    const notes = [523, 587, 659, 784, 880];
-    tone(notes[Math.floor(Math.random() * notes.length)], 0.14, 0.05, { cut: 3200 });
+  hoverBook: () => play(() => {
+    const notes = [196, 220, 262, 294, 330]; // low, warm pentatonic notes
+    const f = notes[Math.floor(Math.random() * notes.length)];
+    tone(f, 0.42, 0.06, { cut: 1100, type: "sine" });
+    tone(f * 2, 0.34, 0.02, { cut: 1300, type: "sine", delay: 0.004 });
+    tone(f * 1.5, 0.3, 0.012, { cut: 1200, type: "sine", delay: 0.012 }); // soft fifth = resonance
   }),
   success: () => play(() => { tone(523, 0.18, 0.11); tone(659, 0.18, 0.1, { delay: 0.1 }); tone(784, 0.3, 0.1, { delay: 0.2 }); }),
   error:   () => play(() => tone(260, 0.28, 0.1, { to: 190 })),
