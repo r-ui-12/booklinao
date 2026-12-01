@@ -198,7 +198,7 @@ export default function PublicNavBar({ patronName }) {
 
       <header className="bl-ptop" style={glass}>
         <div className="bl-ptop-left">
-          <button className="bl-icon-btn bl-pburger" onClick={() => setOpen(true)} aria-label="Open menu">☰</button>
+          
           <BackButton fallback="/home" roots={["/home", "/catalog", "/account", "/account/card"]} />
           {pathname === "/home" ? (
             <span className="bl-ptop-label">{LIBRARY.name}</span>

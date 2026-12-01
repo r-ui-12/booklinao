@@ -258,6 +258,148 @@ html:root:root:root body .bl-ptop-search button.bl-search-go { width: 34px; heig
 .bl-skel { border-radius: 18px; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.16), rgba(255,255,255,.06)); background-size: 200% 100%; animation: bl-shimmer 1.2s linear infinite; }
 @keyframes bl-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
+/* ============ V3: calm palette (default theme = dusk blue) ============ */
+html:root:root:root:not([data-theme="dark"]) {
+  color-scheme: dark;
+  --bg: #101b36; --surface: #18284a; --surface-2: #1f3156;
+  --text: #edf2ff; --muted: #9db0d3; --line: rgba(255,255,255,.10);
+  --primary: #8ab8ff; --primary-hover: #b3d2ff; --primary-soft: rgba(138,184,255,.14); --on-primary: #0b1530;
+  --accent: #7fd6e6; --ok: #5fd4a2;
+  --shadow: 0 24px 60px -12px rgba(2,8,24,.55), 0 8px 20px -8px rgba(2,8,24,.35);
+  --shadow-sm: 0 10px 28px -10px rgba(2,8,24,.5);
+  --nav-glass: rgba(16,27,54,.55);
+  --hero-bg: transparent; --hero-text: #fff; --hero-sub: #b6c4e2;
+  --earth-bg: linear-gradient(180deg, #0f2147, #0a1530);
+  --glow: rgba(138,184,255,.28);
+  --side-bg: #0c162f; --side-text: #eaf0ff; --side-muted: #93a6cc;
+  --side-hover: rgba(255,255,255,.06); --side-active: rgba(138,184,255,.14);
+  --side-accent: #8ab8ff; --side-line: rgba(255,255,255,.08);
+}
+/* dark theme: deep navy instead of black (keeps your existing stars/nebula) */
+html:root:root:root[data-theme="dark"] {
+  --bg: #060c20; --surface: #0c1735; --surface-2: #122046;
+  --primary: #8ab8ff; --primary-soft: rgba(138,184,255,.14);
+  --nav-glass: rgba(6,12,32,.5);
+  --side-bg: #070e26;
+}
+html:root:root:root:not([data-theme="dark"]) {
+  background-color: #0e1a36;
+  background-image:
+    radial-gradient(80% 50% at 12% 0%, rgba(54,92,170,.55), transparent 65%),
+    radial-gradient(70% 50% at 100% 8%, rgba(36,86,160,.45), transparent 62%),
+    linear-gradient(180deg, #14234a, #0e1a36 70%);
+  background-attachment: fixed; background-repeat: no-repeat;
+}
+html:root:root:root:not([data-theme="dark"]) body,
+html:root:root:root:not([data-theme="dark"]) .bl-page,
+html:root:root:root:not([data-theme="dark"]) .bl-admin { background: transparent; }
+
+/* ============ V3: typography (calmer, tighter, premium) ============ */
+html body { letter-spacing: -.006em; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+html:root:root:root body .bl-hero h1 { font-weight: 700; letter-spacing: -.035em; line-height: 1.04; }
+html:root:root:root body :is(.bl-title, h2) { font-weight: 700; letter-spacing: -.028em; }
+html:root:root:root body .bl-card-title { font-weight: 600; letter-spacing: -.01em; }
+html:root:root:root body .bl-lead { color: var(--hero-sub); font-size: 17px; max-width: 560px; }
+html:root:root:root body .bl-eyebrow { letter-spacing: .12em; font-weight: 600; color: var(--muted); }
+
+/* ============ V3: hero bleeds into the page (no hard rectangle) ============ */
+html:root:root:root body .bl-hero-wrap {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; padding-bottom: 72px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%), linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%), linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  mask-composite: intersect;
+}
+html:root:root:root body .bl-hero-wrap::after {
+  content: ""; display: block !important; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(60% 75% at 28% 18%, rgba(138,184,255,.20), transparent 70%),
+              radial-gradient(45% 55% at 88% 28%, rgba(127,214,230,.10), transparent 70%) !important;
+}
+html:root:root:root:root body .bl-hero-wrap::before { opacity: .35; }
+
+/* ============ V3: glass surfaces (cards, notices, search bars) ============ */
+html:root:root:root body :is(.bl-card, .bl-notice, .bl-search, .bl-search-light, .bl-ptop-search, .bl-avail, .bl-step, .bl-auth-card, .bl-gchat, .bl-admin .overflow-x-auto) {
+  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+  border: 0; border-radius: 22px;
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), inset 0 1px 0 rgba(255,255,255,.28), var(--shadow-sm);
+}
+html:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) { border-radius: 999px; }
+html:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) input { background: transparent; color: var(--text); box-shadow: none; }
+html:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) input::placeholder { color: var(--muted); }
+html:root:root:root body .bl-card:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 1px 0 rgba(255,255,255,.4), 0 26px 50px -16px var(--glow); }
+html:root:root:root body :is(.bl-pside, .bl-side) { background: color-mix(in srgb, var(--side-bg) 80%, transparent); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%); border-right: 0; box-shadow: inset -1px 0 0 rgba(255,255,255,.08); }
+html:root:root:root body :is(.bl-ptop, .bl-vtop) { border-bottom: 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,.09); }
+
+/* ============ V3: LIQUID GLASS BUTTONS: colorless, color comes from what's behind ============ */
+html:root:root:root:root body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-btn-primary, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-search-go, .bl-tabbar a, .bl-tabbar button, .bl-tool svg):not(.bl-sb-thumb) {
+  color: var(--text); border: 1px solid transparent;
+  background:
+    radial-gradient(130% 150% at 18% -10%, rgba(255,255,255,.34), rgba(255,255,255,0) 46%),
+    linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
+  -webkit-backdrop-filter: blur(22px) saturate(200%); backdrop-filter: blur(22px) saturate(200%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.20), inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.10), 0 10px 26px -10px rgba(2,8,24,.55);
+  text-shadow: 0 1px 2px rgba(2,8,24,.35);
+  transition: transform .55s cubic-bezier(.34,1.7,.5,1), box-shadow .3s ease, background .3s ease, filter .25s ease;
+}
+/* "primary" / selected = brighter glass, not a color fill */
+html:root:root:root:root body :is(.bl-cta, .bl-btn-primary, .bl-chip.on, .bl-tabbar a.active) {
+  background:
+    radial-gradient(130% 150% at 18% -10%, rgba(255,255,255,.55), rgba(255,255,255,0) 48%),
+    linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.09));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -1px 0 rgba(255,255,255,.14), 0 14px 32px -10px rgba(138,184,255,.38);
+}
+/* filled Tailwind buttons (admin) become glass too; danger keeps only a soft red label */
+html:root:root:root:root body :is(button, a, input[type="submit"]):is(.bg-black, .bg-gray-900, .bg-blue-600, .bg-blue-500, .bg-indigo-600, .bg-green-600, .bg-emerald-600, .bg-red-600, .bg-red-500, .bg-white) {
+  background:
+    radial-gradient(130% 150% at 18% -10%, rgba(255,255,255,.34), rgba(255,255,255,0) 46%),
+    linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
+  color: var(--text);
+}
+html:root:root:root:root body :is(button, a):is(.bg-red-600, .bg-red-500) { color: #ffc2c2; }
+@media (hover: hover) {
+  html:root:root:root:root body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-search-go):hover:not(:disabled) { transform: translateY(-2px) scale(1.05); filter: brightness(1.12); }
+}
+html:root:root:root:root body :is(button, input[type="submit"], [role="button"], .bl-btn, .bl-cta, .bl-chip, .bl-icon-btn, .bl-userchip, .bl-pager a, .bl-search-go, .bl-tabbar a, .bl-tabbar button):active:not(:disabled) { transform: scale(.92); transition-duration: .12s; }
+html:root:root:root body button:disabled { opacity: .45; }
+
+/* sidebar rows: invisible until hovered/active, then glass (Apple-style) */
+html:root:root:root body :is(.bl-pside, .bl-side) :is(.bl-side-nav a, .bl-tool) {
+  border: 1px solid transparent; border-radius: 16px; background: transparent; box-shadow: none;
+  transition: transform .55s cubic-bezier(.34,1.7,.5,1), background .25s ease, box-shadow .3s ease;
+}
+html:root:root:root body :is(.bl-pside, .bl-side) :is(.bl-side-nav a, .bl-tool):hover,
+html:root:root:root body :is(.bl-pside, .bl-side) .bl-side-nav a.active {
+  transform: translateX(3px) scale(1.02);
+  background: radial-gradient(130% 150% at 18% -10%, rgba(255,255,255,.3), rgba(255,255,255,0) 46%), linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
+  -webkit-backdrop-filter: blur(20px) saturate(190%); backdrop-filter: blur(20px) saturate(190%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 1.5px 0 rgba(255,255,255,.5), 0 8px 20px -10px rgba(2,8,24,.5);
+}
+html:root:root:root body :is(.bl-pside, .bl-side) :is(.bl-side-nav a, .bl-tool):active { transform: scale(.95); transition-duration: .12s; }
+html:root:root:root body .bl-tool:hover svg { transform: scale(1.12) rotate(-6deg); }
+
+/* ============ V3: spacing ============ */
+html:root:root:root body .bl-cat-head { margin-bottom: 28px; }
+html:root:root:root body .bl-search-light { margin: 0 0 24px; padding: 8px; gap: 10px; }
+html:root:root:root body .bl-notice { margin: 22px 0 26px; }
+html:root:root:root body .bl-chips-wrap { margin: 26px 0 20px; }
+html:root:root:root body .bl-chips { gap: 12px; }
+html:root:root:root body .bl-chip { padding: 9px 18px; }
+html:root:root:root body .bl-grid { gap: 24px; }
+html:root:root:root body .bl-actions { gap: 14px; }
+@media (max-width: 760px) {
+  html:root:root:root body .bl-ptop { gap: 10px; padding: 0 12px; }
+  html:root:root:root body .bl-ptop-left { gap: 10px; min-width: 0; }
+  html:root:root:root body .bl-ptop-search { min-width: 0; flex: 1; }
+  html:root:root:root body .bl-userchip { padding: 4px; font-size: 0; gap: 0; }
+  html:root:root:root body .bl-userchip .bl-avatar { font-size: 14px; }
+  html:root:root:root body .bl-wrap { padding: 26px 16px 44px; }
+  html:root:root:root body .bl-stats { gap: 24px; flex-wrap: wrap; }
+  html:root:root:root body .bl-grid { gap: 16px; }
+  html:root:root:root body .bl-tabbar { gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  html:root:root:root body .bl-tabbar :is(a, button) { padding: 8px 6px; border-radius: 16px; }
+}
+
 `;
 
 export default function RootLayout({ children }) {
