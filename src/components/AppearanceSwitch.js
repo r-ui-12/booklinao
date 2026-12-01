@@ -16,9 +16,12 @@ const OPTIONS = [
 
 export default function AppearanceSwitch() {
   const [pref, setPref] = useState("light");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try { setPref(localStorage.getItem("bl-theme") || "light"); } catch {}
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)));
+    return () => cancelAnimationFrame(id);
   }, []);
 
   function choose(next) {
@@ -33,7 +36,7 @@ export default function AppearanceSwitch() {
     <div className="bl-seg-wrap">
       <p className="bl-side-group">Appearance</p>
       <div className="bl-seg" role="radiogroup" aria-label="Appearance">
-        <span className="bl-seg-pill" style={{ transform: `translateX(calc(${idx} * (100% + 2px)))` }} />
+        <span className={"bl-seg-pill" + (ready ? "" : " bl-seg-pill-init")} style={{ transform: `translateX(calc(${idx} * (100% + 2px)))` }} />
         {OPTIONS.map(([value, label]) => (
           <button
             key={value}

@@ -624,6 +624,9 @@ html:root:root:root:root:root:root body .bl-top {
   html.bl-side-off:root:root:root:root:root:root body .bl-side { margin-left: -280px; opacity: 0; pointer-events: none; }
 }
 
+
+.bl-seg-pill.bl-seg-pill-init { transition: none !important; opacity: 0; }
+
 `;
 
 export default function RootLayout({ children }) {
