@@ -2,6 +2,7 @@ import Link from "next/link";
 import PublicNav from "@/components/PublicNav";
 import StarField from "@/components/StarField";
 import FloatingBooks from "@/components/FloatingBooks";
+import ChipsRow from "@/components/ChipsRow";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { searchBooks } from "@/lib/search";
 import { getPatronSession } from "@/lib/patronSession";
@@ -94,7 +95,7 @@ export default async function CatalogPage({ searchParams }) {
               </p>
               <form action="/catalog" className="bl-search">
                 <input name="q" placeholder="Try: a story about grief and healing" />
-                <button type="submit">Search</button>
+                <button type="submit" className="bl-search-go" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
               </form>
               <div className="bl-stats">
                 <div className="bl-stat">
@@ -124,7 +125,7 @@ export default async function CatalogPage({ searchParams }) {
             </div>
             <form className="bl-search-light">
               <input name="q" defaultValue={q} placeholder="Search by title, author, or describe what you want to read" />
-              <button type="submit">Search</button>
+              <button type="submit" className="bl-search-go" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
             </form>
             {!session && (
               <p className="bl-notice">
@@ -135,7 +136,7 @@ export default async function CatalogPage({ searchParams }) {
           </>
         )}
 
-        <div className="bl-chips">
+        <ChipsRow>
           {["", ...SECTIONS].map((s) => {
             const params = new URLSearchParams();
             if (term) params.set("q", term);
@@ -147,7 +148,7 @@ export default async function CatalogPage({ searchParams }) {
               </Link>
             );
           })}
-        </div>
+        </ChipsRow>
 
         <p className="bl-meta">
           Showing <strong>{count}</strong> book{count === 1 ? "" : "s"}

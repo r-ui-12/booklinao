@@ -14,60 +14,46 @@ export const dynamic = "force-dynamic";
 export default async function BookDetailPage({ params }) {
   const { id } = await params;
   const supabase = supabaseServer();
+  const today = todayManila();
 
-  await expireStaleHolds(supabase);
+  // Stage 1: everything that doesn't need the book row, all at once.
+  const [, session, { data: similarRaw }] = await Promise.all([
+    expireStaleHolds(supabase, id),
+    getPatronSession(),
+    supabase.rpc("similar_books", { src: id, match_count: 4 }),
+  ]);
+  const simIds = (similarRaw ?? []).map((s) => s.book_id);
 
-  const { data: book, error } = await supabase
-    .from("books")
-    .select("book_id, isbn, title, author, publisher, publication_year, genre, description, accession_number, total_copies, available_copies, archived_at")
-    .eq("book_id", id)
-    .maybeSingle();
+  // Stage 2: the rest, all at once.
+  const [{ data: book, error }, { data: loans }, { count: waiting }, { data: archRows }, mine] = await Promise.all([
+    supabase
+      .from("books")
+      .select("book_id, isbn, title, author, publisher, publication_year, genre, description, accession_number, total_copies, available_copies, archived_at")
+      .eq("book_id", id)
+      .maybeSingle(),
+    supabase.from("loans").select("due_date").eq("book_id", id).is("return_date", null).order("due_date", { ascending: true }),
+    supabase.from("reservations").select("reservation_id", { count: "exact", head: true }).eq("book_id", id).eq("status", "Waiting"),
+    simIds.length
+      ? supabase.from("books").select("book_id").in("book_id", simIds).not("archived_at", "is", null)
+      : Promise.resolve({ data: [] }),
+    session
+      ? Promise.all([
+          supabase.from("reservations").select("reservation_id, status, queue_position").eq("patron_id", session.patronId).eq("book_id", id).in("status", ["Waiting", "Ready"]).limit(1),
+          supabase.from("loans").select("loan_id").eq("patron_id", session.patronId).eq("book_id", id).is("return_date", null).limit(1),
+        ])
+      : Promise.resolve(null),
+  ]);
 
   if (error || !book || book.archived_at) notFound();
 
   const available = book.available_copies > 0;
-  const today = todayManila();
-  const session = await getPatronSession();
-  const { data: similarRaw } = await supabase.rpc("similar_books", { src: id, match_count: 4 });
-  const { data: archRows } = await supabase.from("books").select("book_id").not("archived_at", "is", null);
   const archSet = new Set((archRows ?? []).map((r) => r.book_id));
   const similar = (similarRaw ?? []).filter((s) => !archSet.has(s.book_id));
-
-  const [{ data: loans }, { count: waiting }] = await Promise.all([
-    supabase
-      .from("loans")
-      .select("due_date")
-      .eq("book_id", id)
-      .is("return_date", null)
-      .order("due_date", { ascending: true }),
-    supabase
-      .from("reservations")
-      .select("reservation_id", { count: "exact", head: true })
-      .eq("book_id", id)
-      .eq("status", "Waiting"),
-  ]);
-
   let myReservation = null;
   let haveItBorrowed = false;
-  if (session) {
-    const [{ data: r }, { data: l }] = await Promise.all([
-      supabase
-        .from("reservations")
-        .select("reservation_id, status, queue_position")
-        .eq("patron_id", session.patronId)
-        .eq("book_id", id)
-        .in("status", ["Waiting", "Ready"])
-        .limit(1),
-      supabase
-        .from("loans")
-        .select("loan_id")
-        .eq("patron_id", session.patronId)
-        .eq("book_id", id)
-        .is("return_date", null)
-        .limit(1),
-    ]);
-    myReservation = r?.[0] ?? null;
-    haveItBorrowed = !!l?.length;
+  if (mine) {
+    myReservation = mine[0].data?.[0] ?? null;
+    haveItBorrowed = !!mine[1].data?.length;
   }
 
   const dueDates = (loans ?? []).map((l) => l.due_date);

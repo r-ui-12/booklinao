@@ -194,12 +194,69 @@ html:root:root body .bl-chips::-webkit-scrollbar-thumb {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 8px color-mix(in srgb, var(--primary) 40%, transparent);
 }
 html:root:root body .bl-chips::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #fff, var(--primary)); }
-html:root:root body .bl-chips::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
 html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--primary) 55%, transparent) transparent; }
 html::-webkit-scrollbar { width: 10px; }
 html::-webkit-scrollbar-track { background: transparent; }
 html::-webkit-scrollbar-thumb { border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; background-color: color-mix(in srgb, var(--primary) 50%, transparent); }
 html::-webkit-scrollbar-thumb:hover { background-color: var(--primary); }
+
+/* ---- chips row: custom glossy bouncy scrollbar ---- */
+.bl-chips-wrap { position: relative; margin: 0 0 12px; }
+html:root:root:root body .bl-chips-wrap .bl-chips {
+  margin: 0; padding: 4px 2px 12px; scrollbar-width: none; scroll-behavior: smooth;
+  -webkit-mask-image: none; mask-image: none;
+}
+html:root:root:root body .bl-chips::-webkit-scrollbar { display: none; }
+.bl-sb-track {
+  position: relative; height: 14px; margin: 0 2px; border-radius: 999px; cursor: pointer;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.3);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: opacity .3s;
+}
+.bl-sb-thumb {
+  position: absolute; top: -1px; bottom: -1px; border-radius: 999px; cursor: grab; touch-action: none; transform-origin: center;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.14) 50%, rgba(255,255,255,0) 52%),
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 80%, transparent), color-mix(in srgb, var(--primary) 45%, transparent));
+  border: 1px solid rgba(255,255,255,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 4px 14px color-mix(in srgb, var(--primary) 50%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: transform .6s cubic-bezier(.34,1.8,.5,1), box-shadow .3s ease, filter .2s ease;
+}
+.bl-sb-thumb:hover { filter: brightness(1.12); transform: scale(1.03, 1.25); }
+.bl-sb-thumb.grip { cursor: grabbing; transform: scale(1.05, 1.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 22px var(--primary); }
+
+/* ---- glossy glass section chips ---- */
+html:root:root:root body .bl-chip {
+  color: var(--text); border: 1px solid rgba(255,255,255,.28);
+  background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.03));
+  -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.06), 0 6px 18px rgba(0,0,0,.14);
+}
+html:root:root:root body .bl-chip.on {
+  color: #fff; border-color: rgba(255,255,255,.55);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0) 55%),
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 75%, transparent), color-mix(in srgb, var(--primary) 40%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 8px 22px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+/* ---- round glass search-icon buttons ---- */
+html:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) button.bl-search-go {
+  width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; color: #fff;
+  border: 1px solid rgba(255,255,255,.5);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 55%),
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 75%, transparent), color-mix(in srgb, var(--primary) 45%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 6px 18px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+html:root:root:root body .bl-ptop-search button.bl-search-go { width: 34px; height: 34px; }
+.bl-search-go svg { width: 20px; height: 20px; }
+
+/* ---- loading skeleton ---- */
+.bl-skel { border-radius: 18px; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.16), rgba(255,255,255,.06)); background-size: 200% 100%; animation: bl-shimmer 1.2s linear infinite; }
+@keyframes bl-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
 `;
 

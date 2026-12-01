@@ -24,8 +24,11 @@ export default function SiteExtras() {
       if (el) SoundFX.forElement(el);
     };
     const onOver = (e) => {
-      const el = e.target.closest(".bl-btn, .bl-cta");
-      if (el && !el.contains(e.relatedTarget)) SoundFX.hover();
+      const el = e.target.closest(".bl-btn, .bl-cta, .bl-card, .bl-float-book, .bl-chip");
+      if (el && !el.contains(e.relatedTarget)) {
+        if (el.matches(".bl-card, .bl-float-book")) SoundFX.hoverBook();
+        else SoundFX.hover();
+      }
     };
 
     document.addEventListener("click", onClick);

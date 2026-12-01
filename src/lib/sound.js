@@ -48,6 +48,10 @@ export const SoundFX = {
   toggle:  () => play(() => tone(330, 0.1, 0.1, { to: 450 })),
   card:    () => play(() => tone(392, 0.18, 0.09, { to: 587 })),
   hover:   () => play(() => tone(660, 0.07, 0.04)),
+    hoverBook: () => play(() => {
+    const notes = [523, 587, 659, 784, 880];
+    tone(notes[Math.floor(Math.random() * notes.length)], 0.14, 0.05, { cut: 3200 });
+  }),
   success: () => play(() => { tone(523, 0.18, 0.11); tone(659, 0.18, 0.1, { delay: 0.1 }); tone(784, 0.3, 0.1, { delay: 0.2 }); }),
   error:   () => play(() => tone(260, 0.28, 0.1, { to: 190 })),
   click() { this.tap(); },
