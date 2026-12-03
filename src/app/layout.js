@@ -899,6 +899,31 @@ html:root:root[data-theme="dark"] .bl-darkart { display: block; }
   html:root:root:root:root:root body :is(.bl-pcollapse, .bl-ptop-search) { display: none !important; }
 }
 
+/* ---- phones, light mode: dim the white glow behind the search bar + tint the glass ---- */
+@media (max-width: 960px) {
+  html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]) body::before {
+    background:
+      radial-gradient(55% 45% at 6% 4%, rgba(255,255,255,.28), transparent 65%),
+      radial-gradient(50% 45% at 96% 18%, rgba(40,140,255,.65), transparent 70%),
+      radial-gradient(55% 50% at 4% 96%, rgba(124,58,237,.45), transparent 70%),
+      radial-gradient(50% 45% at 92% 96%, rgba(6,182,212,.42), transparent 70%),
+      linear-gradient(165deg, #cfe0ff 0%, #9ec3ff 38%, #6fa0f8 72%, #6585ee 100%);
+  }
+  .bl-lightart path.la-float { opacity: .5; }
+
+  html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-search, .bl-search-light, .bl-ptop-search) {
+    background: linear-gradient(180deg, rgba(30,80,200,.16), rgba(30,80,200,.06)) !important;
+    box-shadow:
+      inset 0 0 0 1px rgba(37,99,235,.38),
+      inset 1px 1.4px 1px -.3px rgba(255,255,255,.75),
+      inset -1px -1.4px 1px -.5px rgba(37,99,235,.3),
+      0 14px 30px -14px rgba(30,64,140,.5);
+  }
+  html:root:root:root:root:root:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) input {
+    -webkit-appearance: none; appearance: none; background: transparent !important; box-shadow: none !important;
+  }
+}
+
 /* ---- phones: truly clear liquid-glass search bar ---- */
 @media (max-width: 960px) {
   html:root:root:root:root:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) {
