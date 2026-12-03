@@ -18,6 +18,29 @@ export default function ChatWidget() {
     },
   ]);
   const bodyRef = useRef(null);
+  const panelRef = useRef(null);
+  const dragRef = useRef(null);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+
+  function onDragStart(e) {
+    if (e.target.closest("button")) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y };
+  }
+  function onDragMove(e) {
+    const d = dragRef.current;
+    if (!d || !panelRef.current) return;
+    const r = panelRef.current.getBoundingClientRect();
+    let x = d.ox + e.clientX - d.sx;
+    let y = d.oy + e.clientY - d.sy;
+    const nl = r.left + (x - pos.x), nt = r.top + (y - pos.y);
+    if (nl < 8) x += 8 - nl;
+    if (nl + r.width > window.innerWidth - 8) x -= nl + r.width - (window.innerWidth - 8);
+    if (nt < 8) y += 8 - nt;
+    if (nt + r.height > window.innerHeight - 8) y -= nt + r.height - (window.innerHeight - 8);
+    setPos({ x, y });
+  }
+  function onDragEnd() { dragRef.current = null; }
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
@@ -50,8 +73,15 @@ export default function ChatWidget() {
   return (
     <div className="bl-chat">
       {open && (
-        <div className="fixed bottom-[88px] right-4 z-50 flex max-h-[70vh] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white text-black shadow-2xl">
-          <div className="flex items-center justify-between bg-black px-5 py-4 text-white">
+        <div ref={panelRef} style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }} className="fixed bottom-[88px] right-4 z-50 flex max-h-[70vh] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white text-black shadow-2xl">
+          <div
+            onPointerDown={onDragStart}
+            onPointerMove={onDragMove}
+            onPointerUp={onDragEnd}
+            onPointerCancel={onDragEnd}
+            style={{ cursor: "grab", touchAction: "none" }}
+            className="flex items-center justify-between bg-black px-5 py-4 text-white"
+          >
             <div>
               <p className="text-sm font-bold">BookLinao Assistant</p>
               <p className="text-xs text-gray-400">Bolinao Municipal Library</p>

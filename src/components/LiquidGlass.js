@@ -5,11 +5,11 @@ import { useEffect } from "react";
 const SELECTOR = [
   "button", "input[type='submit']", "[role='button']",
   ".bl-btn", ".bl-cta", ".bl-chip", ".bl-icon-btn", ".bl-userchip", ".bl-search-go",
-  ".bl-tabbar", ".bl-notice", ".bl-pside", ".bl-gchat", ".bl-avail", ".bl-auth-card",
+  ".bl-tabbar", ".bl-notice", ".bl-pside", ".bl-side", ".bl-gchat", ".bl-avail", ".bl-auth-card",
 ].join(",");
 const SKIP = ".bl-sb-thumb, .bl-tool, .bl-seg-btn";
 // children of these can't refract (browsers can't nest backdrop filters), so skip them
-const NESTED = ".bl-pside, .bl-tabbar, .bl-card, .bl-gchat, .bl-notice, .bl-auth-card, .bl-ptop, .bl-vtop";
+const NESTED = ".bl-pside, .bl-side, .bl-tabbar, .bl-card, .bl-gchat, .bl-notice, .bl-auth-card, .bl-ptop, .bl-vtop";
 const NS = "http://www.w3.org/2000/svg";
 
 function parseRadius(v, w, h) {
@@ -111,7 +111,8 @@ export default function LiquidGlass() {
       im.setAttribute("href", makeMap(w, h, r, b));
       f.querySelector("feDisplacementMap").setAttribute("scale", String(Math.round(b * 2)));
 
-      const val = `url(#${id}) blur(1.5px) saturate(1.7) brightness(1.06)`;
+      const blur = el.matches(".bl-pside, .bl-side, .bl-tabbar") ? 16 : 1.5;
+      const val = `url(#${id}) blur(${blur}px) saturate(1.7) brightness(1.06)`;
       el.style.setProperty("backdrop-filter", val);
       el.style.setProperty("-webkit-backdrop-filter", val);
     }

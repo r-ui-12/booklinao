@@ -17,6 +17,7 @@ const ICONS = {
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
 };
 
+ICONS.menu = '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
 const GROUPS = [
   { label: "Front desk", items: [["/admin/circulation", "Circulation", "circ"], ["/admin/reservations", "Reservations", "res"]] },
   { label: "Catalog", items: [["/admin/books", "Books", "books"], ["/admin/books/import", "Import", "imp"], ["/admin/books/archive", "Archive", "books"]] },
@@ -86,7 +87,7 @@ export default function AdminShell({ name, logout, children }) {
       <div className="bl-main-col">
         <header className="bl-top">
           <div className="bl-top-left">
-            <button className="bl-icon-btn bl-side-btn" onClick={onMenu} aria-label="Toggle menu">☰</button>
+            
             <span className="bl-userchip">
               <span className="bl-avatar">{(name ?? "?").trim().charAt(0).toUpperCase()}</span>
               {name}
@@ -106,6 +107,24 @@ export default function AdminShell({ name, logout, children }) {
         </header>
         <div className="bl-content">{children}</div>
       </div>
+
+      <nav className="bl-tabbar bl-tabbar-a" aria-label="Quick navigation">
+        {[
+          ["/admin/circulation", "Desk", "circ"],
+          ["/admin/reservations", "Holds", "res"],
+          ["/admin/books", "Books", "books"],
+          ["/admin/patrons", "Patrons", "users"],
+        ].map(([href, label, icon]) => (
+          <Link key={href} href={href} className={pathname === href || pathname.startsWith(href + "/") ? "active" : ""}>
+            <Icon name={icon} />
+            <span>{label}</span>
+          </Link>
+        ))}
+        <button type="button" onClick={() => setOpen(true)}>
+          <Icon name="menu" />
+          <span>More</span>
+        </button>
+      </nav>
     </div>
   );
 }

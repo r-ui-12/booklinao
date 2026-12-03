@@ -627,6 +627,87 @@ html:root:root:root:root:root:root body .bl-top {
 
 .bl-seg-pill.bl-seg-pill-init { transition: none !important; opacity: 0; }
 
+/* ============ V7 ============ */
+
+/* ---- Mobile tab bar: ONE curved liquid-glass block, no boxes around items ---- */
+@media (max-width: 960px) {
+  html:root:root:root:root body .bl-tabbar {
+    position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto;
+    padding: 8px; gap: 2px; border: 0; border-radius: 30px; background: transparent;
+    -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+    box-shadow: inset 0 0 0 .75px rgba(255,255,255,.22), inset 1px 1.4px 1px -.4px rgba(255,255,255,.5), inset -1px -1.4px 1px -.6px rgba(255,255,255,.22), 0 18px 40px -12px rgba(2,8,24,.6);
+  }
+  html:root:root:root:root:root:not([data-theme="dark"]) body .bl-tabbar {
+    box-shadow: inset 0 0 0 .75px rgba(255,255,255,.9), inset 1px 1.4px 1px -.3px #fff, inset -1px -1.4px 1px -.4px rgba(37,99,235,.25), 0 18px 40px -14px rgba(30,64,140,.5);
+  }
+  html:root:root:root:root:root:root:root body .bl-tabbar :is(a, button) {
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    text-shadow: none; border-radius: 22px; transform: none;
+  }
+  html:root:root:root:root:root:root:root body .bl-tabbar a.active { color: var(--primary); font-weight: 700; }
+  html:root:root:root:root:root:root:root body .bl-tabbar :is(a, button):active { transform: scale(.9); }
+  .bl-admin:has(.bl-tabbar) .bl-content { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+}
+
+/* ---- Admin side panel: same floating liquid-glass block as patron ---- */
+html:root:root:root:root:root body .bl-side {
+  margin: 12px 0 12px 12px; top: 12px; height: calc(100vh - 24px); border: 0; border-radius: 30px;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+  -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.22), inset 1px 1.6px 1px -.4px rgba(255,255,255,.45), inset -1px -1.6px 1px -.6px rgba(255,255,255,.18), 0 24px 60px -20px rgba(2,8,24,.6);
+}
+html:root:root:root:root:root body .bl-side .bl-side-nav a { border-radius: 16px; }
+html:root:root:root:root:root body .bl-side .bl-side-nav a.active { background: var(--side-active); box-shadow: none; color: var(--side-text); }
+/* light mode: panels are much more opaque so text behind can't show through */
+html:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-side, .bl-pside) {
+  background: linear-gradient(180deg, rgba(255,255,255,.80), rgba(255,255,255,.62));
+  box-shadow: inset 0 0 0 .75px #fff, inset 1px 1.6px 1px -.3px #fff, inset -1px -1.6px 1px -.4px rgba(37,99,235,.22), 0 24px 60px -20px rgba(30,64,140,.45);
+}
+@media (max-width: 960px) {
+  html:root:root:root:root:root body .bl-side { position: fixed; left: 12px; top: 12px; margin: 0; height: calc(100% - 24px); }
+  html:root:root:root:root:root body .bl-side:not(.open) { transform: translateX(calc(-100% - 24px)); }
+}
+
+/* ---- Floating back button (phones/tablets): bottom-right, above the tab bar ---- */
+.bl-back-float {
+  position: fixed; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 70;
+  width: 54px !important; height: 54px; padding: 0 !important; display: grid; place-items: center; border-radius: 50%; font-size: 22px;
+}
+.bl-back-float .bl-backbtn-label { display: none; }
+
+/* ---- Blue aurora (dark / starry mode only) ---- */
+html:root:root[data-theme="dark"]::after {
+  content: ""; position: fixed; inset: -20% -10% auto -10%; height: 70vh; z-index: -1; pointer-events: none;
+  opacity: .5; mix-blend-mode: screen; filter: blur(46px) saturate(1.3);
+  background:
+    radial-gradient(40% 60% at 25% 40%, rgba(56,189,248,.55), transparent 70%),
+    radial-gradient(35% 55% at 55% 30%, rgba(99,102,241,.45), transparent 70%),
+    radial-gradient(40% 60% at 80% 45%, rgba(45,212,191,.40), transparent 70%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%); mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+  animation: bl-aurora 18s ease-in-out infinite alternate;
+}
+@keyframes bl-aurora {
+  from { transform: translate3d(-4%, 0, 0) skewX(-6deg) scaleY(1); }
+  to   { transform: translate3d(5%, 3%, 0) skewX(8deg) scaleY(1.15); }
+}
+@media (prefers-reduced-motion: reduce) { html:root:root[data-theme="dark"]::after { animation: none; } }
+
+/* ---- Hero books on phones: tidy swipeable shelf instead of scattered cards ---- */
+@media (max-width: 760px) {
+  html:root:root:root:root body .bl-float-stage {
+    display: flex !important; gap: 14px; height: auto !important; margin-top: 18px; padding: 6px 4px 16px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  html:root:root:root:root body .bl-float-stage::-webkit-scrollbar { display: none; }
+  html:root:root:root:root body .bl-float-slot {
+    position: relative !important; top: auto !important; left: auto !important; flex: 0 0 112px;
+    width: 112px !important; height: 152px !important; transform: none !important; scroll-snap-align: start;
+  }
+  html:root:root:root:root body .bl-float-book { width: 100%; height: 100%; border-radius: 20px; }
+}
+  
 `;
 
 export default function RootLayout({ children }) {
