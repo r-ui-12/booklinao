@@ -1,6 +1,7 @@
 import "./globals.css";
 import SiteExtras from "@/components/SiteExtras";
 import LiquidGlass from "@/components/LiquidGlass";
+import LightArt from "@/components/LightArt";
 
 export const metadata = {
   title: "BookLinao — Bolinao Municipal Library",
@@ -707,7 +708,50 @@ html:root:root[data-theme="dark"]::after {
   }
   html:root:root:root:root body .bl-float-book { width: 100%; height: 100%; border-radius: 20px; }
 }
-  
+
+/* ============ V8 ============ */
+
+/* ---- Menu buttons (patron + admin): bouncy, smooth selection ---- */
+html:root:root:root:root:root body :is(.bl-pside, .bl-side) .bl-side-nav a {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .55s cubic-bezier(.34,1.8,.5,1), background .3s ease, color .25s ease, box-shadow .3s ease;
+}
+html:root:root:root:root:root body :is(.bl-pside, .bl-side) .bl-side-nav a:hover {
+  transform: translateX(5px) scale(1.02); background: var(--side-hover);
+}
+html:root:root:root:root:root body :is(.bl-pside, .bl-side) .bl-side-nav a:active {
+  transform: scale(.94) translateX(2px); transition-duration: .12s;
+}
+html:root:root:root:root:root body :is(.bl-pside, .bl-side) .bl-side-nav a.active {
+  animation: bl-navpop .55s cubic-bezier(.34,1.8,.5,1);
+}
+html:root:root:root:root:root body :is(.bl-pside, .bl-side) .bl-side-nav a svg {
+  transition: transform .55s cubic-bezier(.34,1.8,.5,1);
+}
+html:root:root:root:root:root body :is(.bl-pside, .bl-side) .bl-side-nav a:hover svg { transform: scale(1.15) rotate(-6deg); }
+html:root:root:root:root:root body :is(.bl-pside, .bl-side) .bl-side-nav a.active svg { transform: scale(1.1); }
+@keyframes bl-navpop { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+
+/* ---- LIGHT THEME: richer blues + vector art backdrop ---- */
+html:root:root:root:root:root:root:not([data-theme="dark"]) {
+  --muted: #3b5079; --hero-sub: #38507c;
+}
+html:root:root:root:root:root:root:not([data-theme="dark"]) body::before {
+  background:
+    radial-gradient(55% 45% at 6% 4%, rgba(255,255,255,.85), transparent 65%),
+    radial-gradient(50% 45% at 96% 18%, rgba(56,150,255,.55), transparent 70%),
+    radial-gradient(55% 50% at 4% 96%, rgba(99,102,241,.38), transparent 70%),
+    radial-gradient(50% 45% at 92% 96%, rgba(34,211,238,.28), transparent 70%),
+    linear-gradient(165deg, #dbeafe 0%, #a9c9ff 38%, #7aa8f5 72%, #6b8fe8 100%);
+}
+.bl-lightart { position: fixed; inset: 0; z-index: -1; pointer-events: none; display: none; overflow: hidden; }
+html:root:root:root:root:root:not([data-theme="dark"]) .bl-lightart { display: block; }
+.bl-lightart svg { width: 100%; height: 100%; }
+.bl-lightart .la-float { animation: bl-drift 26s ease-in-out infinite alternate; }
+.bl-lightart .la-float-2 { animation: bl-drift 34s ease-in-out infinite alternate-reverse; }
+@keyframes bl-drift { from { transform: translate(0, 0); } to { transform: translate(24px, 18px); } }
+@media (prefers-reduced-motion: reduce) { .bl-lightart .la-float, .bl-lightart .la-float-2 { animation: none; } }
+
 `;
 
 export default function RootLayout({ children }) {
@@ -725,6 +769,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         {children}
+        <LightArt />
         <LiquidGlass />
         <SiteExtras />
       </body>
