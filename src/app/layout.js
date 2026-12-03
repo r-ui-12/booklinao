@@ -762,6 +762,11 @@ html:root:root:root:root:root:root:root body .bl-flip {
 }
 html:root:root:root:root:root:root:root body .bl-flip:is(:hover, :active) { transform: none !important; }
 
+/* ---- flip card: hide the turned-away face with opacity (fixes phone Safari) ---- */
+html:root:root:root:root body .bl-flip-inner > * { transition: opacity .01s linear .47s; }
+html:root:root:root:root body .bl-flip-inner.on > :first-child { opacity: 0; pointer-events: none; }
+html:root:root:root:root body .bl-flip-inner:not(.on) > :last-child { opacity: 0; pointer-events: none; }
+
 `;
 
 export default function RootLayout({ children }) {
