@@ -694,21 +694,6 @@ html:root:root[data-theme="dark"]::after {
 }
 @media (prefers-reduced-motion: reduce) { html:root:root[data-theme="dark"]::after { animation: none; } }
 
-/* ---- Hero books on phones: tidy swipeable shelf instead of scattered cards ---- */
-@media (max-width: 760px) {
-  html:root:root:root:root body .bl-float-stage {
-    display: flex !important; gap: 14px; height: auto !important; margin-top: 18px; padding: 6px 4px 16px;
-    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent);
-  }
-  html:root:root:root:root body .bl-float-stage::-webkit-scrollbar { display: none; }
-  html:root:root:root:root body .bl-float-slot {
-    position: relative !important; top: auto !important; left: auto !important; flex: 0 0 112px;
-    width: 112px !important; height: 152px !important; transform: none !important; scroll-snap-align: start;
-  }
-  html:root:root:root:root body .bl-float-book { width: 100%; height: 100%; border-radius: 20px; }
-}
-
 /* ============ V8 ============ */
 
 /* ---- Menu buttons (patron + admin): bouncy, smooth selection ---- */
@@ -766,6 +751,68 @@ html:root:root:root:root:root:root:root body .bl-flip:is(:hover, :active) { tran
 html:root:root:root:root body .bl-flip-inner > * { transition: opacity 0s linear .13s; }
 html:root:root:root:root body .bl-flip-inner.on > :first-child { opacity: 0; pointer-events: none; }
 html:root:root:root:root body .bl-flip-inner:not(.on) > :last-child { opacity: 0; pointer-events: none; }
+
+/* ============ V9 ============ */
+
+/* ---- (3) Tool icon circles: subtle glass, never solid white ---- */
+html:root:root:root:root:root:root body .bl-tool svg {
+  background: rgba(255,255,255,.07) !important; border: 0 !important;
+  box-shadow: inset 0 0 0 .75px rgba(255,255,255,.25), inset 0 1px 1px rgba(255,255,255,.35) !important;
+}
+html:root:root:root:root:root:root:not([data-theme="dark"]) body .bl-tool svg {
+  background: rgba(37,99,235,.08) !important;
+  box-shadow: inset 0 0 0 .75px rgba(37,99,235,.28), inset 0 1px 1px rgba(255,255,255,.8), 0 4px 10px -4px rgba(30,64,140,.3) !important;
+}
+
+/* ---- (4) Book detail covers: same 3:4 size for every book ---- */
+.bl-detail-cover { flex: none; }
+@media (max-width: 860px) {
+  html:root:root:root:root body .bl-detail-cover { width: min(210px, 62vw); max-width: none; height: auto; aspect-ratio: 3 / 4; margin: 0 auto; }
+}
+@media (min-width: 861px) {
+  html:root:root:root:root body .bl-detail-cover { width: 100%; max-width: 300px; height: auto; aspect-ratio: 3 / 4; }
+}
+
+/* ---- (5) Floating books: fly into place, then gently bob ---- */
+@keyframes bl-flyin {
+  from { translate: 0 90px; scale: .6; opacity: 0; filter: blur(6px); }
+  to   { translate: 0 0;    scale: 1;  opacity: 1; filter: blur(0); }
+}
+@keyframes bl-bob { from { translate: 0 -5px; } to { translate: 0 6px; } }
+html:root:root:root:root body .bl-float-slot {
+  animation: bl-flyin 1s cubic-bezier(.34,1.56,.64,1) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 150ms);
+}
+html:root:root:root:root body .bl-float-book {
+  animation: bl-bob 5s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -.9s);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root:root:root:root body :is(.bl-float-slot, .bl-float-book) { animation: none; }
+}
+@media (max-width: 860px) {
+  /* parallax stage sits ABOVE the greeting + search bar */
+  html:root:root:root:root body .bl-float-stage { order: -1; height: 215px !important; margin: 0 0 6px !important; --s: .72; }
+}
+
+/* ---- Light theme art: soft, blurred, glowing, fading out ---- */
+.bl-lightart {
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 50%, transparent 22%, #000 85%);
+  mask-image: radial-gradient(120% 90% at 50% 50%, transparent 22%, #000 85%);
+}
+.bl-lightart path.la-float, .bl-lightart path.la-float-2 { filter: blur(34px); opacity: .75; }
+.bl-lightart g { filter: blur(1.6px) drop-shadow(0 0 9px rgba(255,255,255,.7)); opacity: .5; }
+.bl-lightart rect { filter: blur(1.2px); opacity: .45; }
+
+/* ---- "Visit the library": one whole smooth sphere (no grid, no outer ring) ---- */
+.bl-globe::after, .bl-ring { display: none !important; }
+html:root:root:root:root body .bl-globe {
+  background: radial-gradient(circle at 36% 30%, #1d7a99 0%, #0b4258 38%, #052533 70%, #020f16 100%);
+  box-shadow: 0 0 80px rgba(34,211,238,.35), 0 0 200px rgba(34,211,238,.15), inset -40px -50px 110px rgba(0,0,0,.6), inset 20px 20px 80px rgba(120,230,255,.12);
+}
+
+/* ---- Desktop: hide the stray scrollbar on the side panels (still scrolls) ---- */
+html:root:root:root:root body :is(.bl-pside, .bl-side) { scrollbar-width: none; }
+html:root:root:root:root body :is(.bl-pside, .bl-side)::-webkit-scrollbar { display: none; }
 
 `;
 

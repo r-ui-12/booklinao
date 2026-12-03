@@ -13,6 +13,15 @@ const POSITIONS = [
   { top: "53%", left: "72%", rot: 2,  depth: 1.5 },
 ];
 
+// Phone layout: a symmetric fan of 5, center book on top
+const MOBILE = [
+  { top: "30%", left: "calc(50% - 42px - 132px)", rot: -14, depth: 0.7, z: 1 },
+  { top: "14%", left: "calc(50% - 42px - 66px)",  rot: -7,  depth: 1.0, z: 2 },
+  { top: "3%",  left: "calc(50% - 42px)",         rot: 0,   depth: 1.4, z: 3 },
+  { top: "14%", left: "calc(50% - 42px + 66px)",  rot: 7,   depth: 1.0, z: 2 },
+  { top: "30%", left: "calc(50% - 42px + 132px)", rot: 14,  depth: 0.7, z: 1 },
+];
+
 const clamp = (v) => Math.max(-0.5, Math.min(0.5, v));
 
 export default function FloatingBooks({ books }) {
@@ -20,6 +29,14 @@ export default function FloatingBooks({ books }) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [scroll, setScroll] = useState(0);
   const asked = useRef(false);
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 860px)");
+    const update = () => setMobile(m.matches);
+    update();
+    m.addEventListener("change", update);
+    return () => m.removeEventListener("change", update);
+  }, []);
   const onOrient = useRef((e) => {
     if (e.gamma == null || e.beta == null) return;
     setTilt({ x: clamp(e.gamma / 40), y: clamp((e.beta - 50) / 40) });
@@ -86,8 +103,8 @@ export default function FloatingBooks({ books }) {
       onTouchStart={askGyro}
       onTouchMove={(e) => aim(e.touches[0].clientX, e.touches[0].clientY)}
     >
-      {books.slice(0, 6).map((b, i) => {
-        const p = POSITIONS[i];
+      {books.slice(0, mobile ? 5 : 6).map((b, i) => {
+        const p = (mobile ? MOBILE : POSITIONS)[i];
         const tx = tilt.x * 26 * p.depth;
         const ty = tilt.y * 26 * p.depth + scroll * 46 * p.depth;
         return (
@@ -97,6 +114,8 @@ export default function FloatingBooks({ books }) {
             style={{
               top: p.top,
               left: p.left,
+              zIndex: p.z,
+              "--i": i,
               width: "calc(var(--s, 1) * 118px)",
               height: "calc(var(--s, 1) * 160px)",
               transform: `translate(${tx}px, ${ty}px) rotate(${p.rot}deg)`,
