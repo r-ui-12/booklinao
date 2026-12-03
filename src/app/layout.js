@@ -752,6 +752,16 @@ html:root:root:root:root:root:not([data-theme="dark"]) .bl-lightart { display: b
 @keyframes bl-drift { from { transform: translate(0, 0); } to { transform: translate(24px, 18px); } }
 @media (prefers-reduced-motion: reduce) { .bl-lightart .la-float, .bl-lightart .la-float-2 { animation: none; } }
 
+/* ---- keep the flip card truly 3D: no glass filters on it ---- */
+html:root:root:root:root:root:root:root body :is(.bl-flip, .bl-flip *) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: none !important;
+  text-shadow: none;
+}
+html:root:root:root:root:root:root:root body .bl-flip {
+  background: transparent; box-shadow: none; border: 0;
+}
+html:root:root:root:root:root:root:root body .bl-flip:is(:hover, :active) { transform: none !important; }
+
 `;
 
 export default function RootLayout({ children }) {

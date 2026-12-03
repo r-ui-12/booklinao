@@ -7,7 +7,7 @@ const SELECTOR = [
   ".bl-btn", ".bl-cta", ".bl-chip", ".bl-icon-btn", ".bl-userchip", ".bl-search-go",
   ".bl-tabbar", ".bl-notice", ".bl-pside", ".bl-side", ".bl-gchat", ".bl-avail", ".bl-auth-card",
 ].join(",");
-const SKIP = ".bl-sb-thumb, .bl-tool, .bl-seg-btn";
+const SKIP = ".bl-sb-thumb, .bl-tool, .bl-seg-btn, .bl-flip";
 // children of these can't refract (browsers can't nest backdrop filters), so skip them
 const NESTED = ".bl-pside, .bl-side, .bl-tabbar, .bl-card, .bl-gchat, .bl-notice, .bl-auth-card, .bl-ptop, .bl-vtop";
 const NS = "http://www.w3.org/2000/svg";
