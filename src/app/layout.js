@@ -823,6 +823,23 @@ html:root:root:root:root body :is(.bl-pside, .bl-side)::-webkit-scrollbar { disp
 .bl-lightart g { filter: blur(2.4px) drop-shadow(0 0 12px rgba(96,165,250,.9)); opacity: .9; }
 .bl-lightart rect { filter: blur(1.6px); opacity: .85; }
 
+/* ---- light mode: vibrant, soft, no hard edges ---- */
+.bl-lightart path.la-float, .bl-lightart path.la-float-2, .bl-lightart circle.la-float, .bl-lightart circle.la-float-2 {
+  filter: blur(26px) saturate(1.3); opacity: 1;
+}
+.bl-lightart path.la-band { filter: blur(20px) saturate(1.4); opacity: .65; }
+.bl-lightart g { filter: blur(2.4px) drop-shadow(0 0 12px rgba(96,165,250,.9)); opacity: .9; }
+.bl-lightart rect { display: none; }
+
+html:root:root:root:root:root:root:root:not([data-theme="dark"]) body::before {
+  background:
+    radial-gradient(55% 45% at 6% 4%, rgba(255,255,255,.85), transparent 65%),
+    radial-gradient(50% 45% at 96% 18%, rgba(40,140,255,.65), transparent 70%),
+    radial-gradient(55% 50% at 4% 96%, rgba(124,58,237,.45), transparent 70%),
+    radial-gradient(50% 45% at 92% 96%, rgba(6,182,212,.42), transparent 70%),
+    linear-gradient(165deg, #dbeafe 0%, #9ec3ff 38%, #6fa0f8 72%, #6585ee 100%);
+}
+    
 `;
 
 export default function RootLayout({ children }) {
