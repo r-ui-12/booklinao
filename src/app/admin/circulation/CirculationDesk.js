@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import Combobox from "./Combobox";
-import { checkoutBook, returnLoan, idStatus, confirmIdChecked } from "./actions"; 
+import { checkoutBook, returnLoan, idStatus, confirmIdChecked, logVisit } from "./actions"; 
 
 export default function CirculationDesk({ initialCard = "" }) {
   const [qrPending, setQrPending] = useState(false);
@@ -80,7 +80,11 @@ export default function CirculationDesk({ initialCard = "" }) {
               <p className="font-semibold">Opened from the patron&apos;s QR card.</p>
               <p className="text-xs">A QR can be shared or screenshotted. Check their physical ID first.</p>
               <button
-                onClick={() => setQrPending(false)}
+                onClick={async () => {
+                  await logVisit(patron.id);
+                  setQrPending(false);
+                  setMessage({ ok: true, text: "Visit logged for today." });
+                }}
                 className="mt-2 rounded-full bg-black px-4 py-1.5 text-xs font-semibold text-white"
               >
                 ID checked, continue
@@ -106,6 +110,16 @@ export default function CirculationDesk({ initialCard = "" }) {
             <span className="font-semibold">{summary.patron.name}</span>{" "}
             <span className="font-mono text-xs text-gray-500">{summary.patron.card}</span>
             {" · "}{summary.patron.mobile}
+            <button
+              type="button"
+              onClick={async () => {
+                const r = await logVisit(patron.id);
+                setMessage({ ok: r.ok, text: r.ok ? "Visit logged for today." : r.message });
+              }}
+              className="ml-2 rounded-full border border-gray-300 px-3 py-0.5 text-xs font-semibold"
+            >
+              Log visit
+            </button>
             {summary.patron.status !== "Active" && (
               <span className="ml-2 font-semibold text-red-600">({summary.patron.status})</span>
             )}

@@ -235,7 +235,7 @@ export default function ReportForm({ month, monthLabel, year, lib, sections, oth
 
       <h2 className={h2}>Clientele, feedback and online engagement</h2>
       {[
-        ["onsite", "Total number of on-site library clients (from the logbook)", auto.activePatrons],
+        ["onsite", "Total number of on-site library clients (QR scans + logbook)", auto.visits],
         ["offsite", "Total number of off-site library clients"],
         ["email", "Inquiries answered via email"],
         ["phone", "Inquiries answered via phone, mobile call or text"],
@@ -248,8 +248,8 @@ export default function ReportForm({ month, monthLabel, year, lib, sections, oth
           </div>
           {hint !== undefined && (
             <p className="mt-1 text-xs text-gray-500">
-              System hint: {hint} different patron(s) borrowed or returned a book this month. Visitors who only read in
-              the library are not counted.{" "}
+              System hint: {hint} visit(s) logged this month by QR scans and the Log visit button ({auto.visitors} different
+              patron(s)). {auto.activePatrons} patron(s) borrowed or returned a book. Walk-ins who weren&apos;t scanned are not counted.{" "}
               <button type="button" className="no-print underline" onClick={() => setV((s) => ({ ...s, [k]: String(hint) }))}>
                 Use this number
               </button>

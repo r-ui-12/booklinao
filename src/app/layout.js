@@ -814,6 +814,15 @@ html:root:root:root:root body .bl-globe {
 html:root:root:root:root body :is(.bl-pside, .bl-side) { scrollbar-width: none; }
 html:root:root:root:root body :is(.bl-pside, .bl-side)::-webkit-scrollbar { display: none; }
 
+/* ---- light art: soft, blurred, glowing, but visible ---- */
+.bl-lightart {
+  -webkit-mask-image: radial-gradient(130% 100% at 50% 50%, rgba(0,0,0,.3) 18%, #000 80%);
+  mask-image: radial-gradient(130% 100% at 50% 50%, rgba(0,0,0,.3) 18%, #000 80%);
+}
+.bl-lightart path.la-float, .bl-lightart path.la-float-2, .bl-lightart circle.la-float, .bl-lightart circle.la-float-2 { filter: blur(20px); opacity: 1; }
+.bl-lightart g { filter: blur(2.4px) drop-shadow(0 0 12px rgba(96,165,250,.9)); opacity: .9; }
+.bl-lightart rect { filter: blur(1.6px); opacity: .85; }
+
 `;
 
 export default function RootLayout({ children }) {

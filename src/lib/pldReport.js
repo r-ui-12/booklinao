@@ -34,6 +34,19 @@ const returned = [];
     if ((data ?? []).length < 1000) break;
   }
   const active = new Set([...loans.map((l) => l.patron_id), ...returned.map((l) => l.patron_id)]);
+    // visit log (table from the library_visits SQL; ignored if it doesn't exist yet)
+  const visitRows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("library_visits")
+      .select("patron_id")
+      .gte("visit_date", start)
+      .lt("visit_date", next)
+      .range(from, from + 999);
+    if (error) break;
+    visitRows.push(...(data ?? []));
+    if ((data ?? []).length < 1000) break;
+  }
 
   const ids = [...new Set(loans.map((l) => l.book_id))];
   const sectionOf = {};
@@ -52,5 +65,7 @@ const returned = [];
     total: loans.length,
     borrowers: new Set(loans.map((l) => l.patron_id)).size,
     activePatrons: active.size,
+    visits: visitRows.length,
+    visitors: new Set(visitRows.map((v) => v.patron_id)).size,
   };
 }

@@ -207,3 +207,16 @@ export async function renewLoan(loanId) {
   revalidatePath("/admin/circulation");
   return { ok: true, message: `Renewed. New due date: ${due} (7 days from checkout).` };
 }
+
+export async function logVisit(patronId) {
+  const session = await getSession();
+  if (!session) return { ok: false, message: "Please sign in again." };
+  if (!patronId) return { ok: false, message: "No patron selected." };
+  const { error } = await supabaseServer()
+    .from("library_visits")
+    .upsert(
+      { patron_id: patronId, visit_date: todayManila() },
+      { onConflict: "patron_id,visit_date", ignoreDuplicates: true }
+    );
+  return error ? { ok: false, message: error.message } : { ok: true };
+}
