@@ -17,8 +17,6 @@ export default function SiteExtras() {
   }, []);
 
   useEffect(() => {
-    if (isAdmin) return;
-
     const onClick = (e) => {
       const el = e.target.closest("a, button, [role='button']");
       if (el) SoundFX.forElement(el);

@@ -209,6 +209,7 @@ export default function PublicNavBar({ patronName }) {
       </aside>
 
         <header className="bl-ptop">
+        <div className="bl-ptop-brand"><Logo href="/home" sub={null} /></div>
         <div className="bl-ptop-left">
           <button className="bl-icon-btn bl-pcollapse" onClick={toggleSide} aria-label={collapsed ? "Open side panel" : "Close side panel"}>
             <Icon name="menu" />

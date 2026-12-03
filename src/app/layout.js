@@ -2,6 +2,7 @@ import "./globals.css";
 import SiteExtras from "@/components/SiteExtras";
 import LiquidGlass from "@/components/LiquidGlass";
 import LightArt from "@/components/LightArt";
+import DarkArt from "@/components/DarkArt";
 
 export const metadata = {
   title: "BookLinao — Bolinao Municipal Library",
@@ -854,6 +855,32 @@ html:root:root:root:root:root:root:root body :is(.bl-pside, .bl-side) .bl-tool s
 html:root:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-pside, .bl-side) .bl-tool svg {
   background-image: linear-gradient(180deg, rgba(37,99,235,.10), rgba(37,99,235,.04)) !important;
 }
+
+html:root:root:root:root body .bl-logo-mark {
+  background: linear-gradient(135deg, #3b82f6, #1e3a9e);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), inset 0 1px 0 rgba(255,255,255,.5), 0 8px 20px -6px rgba(37,99,235,.55);
+}
+
+.bl-ptop-brand { display: none; }
+@media (max-width: 960px) {
+  html:root:root:root:root body .bl-ptop { height: auto !important; min-height: 56px; flex-wrap: wrap; row-gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  html:root:root:root:root body .bl-ptop-brand { display: block; flex: 0 0 100%; }
+}
+
+/* ---- dark mode art: nebula glows, glowing orbits, constellation ---- */
+.bl-darkart { position: fixed; inset: 0; z-index: -1; pointer-events: none; display: none; overflow: hidden; }
+html:root:root[data-theme="dark"] .bl-darkart { display: block; }
+.bl-darkart svg { width: 100%; height: 100%; }
+.bl-darkart .da-glow { filter: blur(44px); opacity: .8; }
+.bl-darkart .da-orbit { filter: blur(1.4px) drop-shadow(0 0 10px rgba(99,102,241,.9)); opacity: .55; }
+.bl-darkart .da-const { opacity: .3; filter: drop-shadow(0 0 6px rgba(147,197,253,.8)); }
+.bl-darkart .da-stars { filter: drop-shadow(0 0 7px rgba(186,230,253,.95)); animation: bl-twinkle 4s ease-in-out infinite alternate; }
+@keyframes bl-twinkle { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bl-darkart .da-stars { animation: none; } }
+
+@media (max-width: 860px) {
+  html:root:root:root:root:root body .bl-float-stage { margin: 26px 0 6px !important; }
+}
   
 `;
 
@@ -873,6 +900,7 @@ export default function RootLayout({ children }) {
       <body>
         {children}
         <LightArt />
+        <DarkArt />
         <LiquidGlass />
         <SiteExtras />
       </body>
