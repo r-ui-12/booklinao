@@ -898,6 +898,27 @@ html:root:root[data-theme="dark"] .bl-darkart { display: block; }
   html:root:root:root:root:root body .bl-ptop .bl-userchip { order: 2; margin-left: auto; }
   html:root:root:root:root:root body :is(.bl-pcollapse, .bl-ptop-search) { display: none !important; }
 }
+
+/* ---- phones: truly clear liquid-glass search bar ---- */
+@media (max-width: 960px) {
+  html:root:root:root:root:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) {
+    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.03)) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(190%); backdrop-filter: blur(16px) saturate(190%);
+    box-shadow:
+      inset 0 0 0 .75px rgba(255,255,255,.55),
+      inset 1px 1.4px 1px -.3px rgba(255,255,255,.8),
+      inset -1px -1.4px 1px -.5px rgba(255,255,255,.3),
+      0 14px 30px -14px rgba(2,8,24,.5);
+  }
+  /* light mode: add a thin blue rim so the clear bar is still easy to see */
+  html:root:root:root:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-search, .bl-search-light, .bl-ptop-search) {
+    box-shadow:
+      inset 0 0 0 1px rgba(37,99,235,.22),
+      inset 1px 1.4px 1px -.3px rgba(255,255,255,.9),
+      inset -1px -1.4px 1px -.5px rgba(37,99,235,.2),
+      0 14px 30px -14px rgba(30,64,140,.45);
+  }
+}
   
 `;
 
