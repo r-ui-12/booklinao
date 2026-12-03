@@ -15,13 +15,17 @@ export async function login(prevState, formData) {
 
   const { data: staff } = await supabaseServer()
     .from("staff")
-    .select("staff_id, name, username, password_hash, role")
+      .select("staff_id, name, username, password_hash, role, active")
     .eq("username", username)
     .maybeSingle();
 
   const ok = staff && (await bcrypt.compare(password, staff.password_hash));
   if (!ok) {
     return { message: "Incorrect username or password." };
+  }
+  
+  if (staff.active === false) {
+    return { message: "This account has been deactivated. Please contact the Admin." };
   }
 
   await createSession(staff);

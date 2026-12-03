@@ -21,7 +21,7 @@ ICONS.menu = '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
 const GROUPS = [
   { label: "Front desk", items: [["/admin/circulation", "Circulation", "circ"], ["/admin/reservations", "Reservations", "res"]] },
   { label: "Catalog", items: [["/admin/books", "Books", "books"], ["/admin/books/import", "Import", "imp"], ["/admin/books/archive", "Archive", "books"]] },
-  { label: "People", items: [["/admin/patrons", "Patrons", "users"]] },
+  { label: "People", items: [["/admin/patrons", "Patrons", "users"], ["/admin/staff", "Staff", "users"]] },
   { label: "Insights", items: [["/admin/analytics", "Analytics", "chart"], ["/admin/reports", "Reports", "chart"], ["/admin/reports/monthly", "PLD monthly report", "chart"], ["/admin/sms", "Reminders", "bell"]] },
 ];
 
@@ -35,7 +35,11 @@ function Icon({ name }) {
   );
 }
 
-export default function AdminShell({ name, logout, children }) {
+export default function AdminShell({ name, logout, canManageStaff = false, children }) {
+  const groups = GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter(([href]) => href !== "/admin/staff" || canManageStaff),
+  }));
   const pathname = usePathname() ?? "";
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
