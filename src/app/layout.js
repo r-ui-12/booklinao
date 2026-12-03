@@ -944,6 +944,26 @@ html:root:root[data-theme="dark"] .bl-darkart { display: block; }
       0 14px 30px -14px rgba(30,64,140,.45);
   }
 }
+
+/* ---- phones: tinted blue liquid-glass search bar (cannot read as white) ---- */
+@media (max-width: 960px) {
+  html:root:root:root:root:root:root:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) {
+    background: linear-gradient(180deg, rgba(25,65,160,.34), rgba(25,65,160,.18)) !important;
+    border: 0 !important;
+    -webkit-backdrop-filter: blur(16px) saturate(190%); backdrop-filter: blur(16px) saturate(190%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.55),
+      inset 0 1.5px 1px rgba(255,255,255,.7),
+      inset 0 -2px 6px rgba(10,30,90,.25),
+      0 14px 30px -14px rgba(20,50,130,.6) !important;
+  }
+  html:root:root:root:root:root:root:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) input {
+    color: #fff !important; -webkit-text-fill-color: #fff; background: transparent !important;
+  }
+  html:root:root:root:root:root:root:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) input::placeholder {
+    color: rgba(255,255,255,.8) !important; -webkit-text-fill-color: rgba(255,255,255,.8);
+  }
+}
   
 `;
 
