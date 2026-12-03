@@ -856,11 +856,6 @@ html:root:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-pside, 
   background-image: linear-gradient(180deg, rgba(37,99,235,.10), rgba(37,99,235,.04)) !important;
 }
 
-html:root:root:root:root body .bl-logo-mark {
-  background: linear-gradient(135deg, #3b82f6, #1e3a9e);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), inset 0 1px 0 rgba(255,255,255,.5), 0 8px 20px -6px rgba(37,99,235,.55);
-}
-
 .bl-ptop-brand { display: none; }
 @media (max-width: 960px) {
   html:root:root:root:root body .bl-ptop { height: auto !important; min-height: 56px; flex-wrap: wrap; row-gap: 8px; padding-top: 10px; padding-bottom: 10px; }
@@ -880,6 +875,28 @@ html:root:root[data-theme="dark"] .bl-darkart { display: block; }
 
 @media (max-width: 860px) {
   html:root:root:root:root:root body .bl-float-stage { margin: 26px 0 6px !important; }
+}
+
+/* ---- phones: clearer liquid-glass search bar + slim top bar ---- */
+@media (max-width: 960px) {
+  html:root:root:root:root:root:root body :is(.bl-search, .bl-search-light, .bl-ptop-search) {
+    background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.07));
+    -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%);
+    box-shadow: inset 0 0 0 .75px rgba(255,255,255,.3), inset 1px 1.4px 1px -.4px rgba(255,255,255,.55), inset -1px -1.4px 1px -.6px rgba(255,255,255,.22), 0 14px 30px -12px rgba(2,8,24,.55);
+  }
+  html:root:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-search, .bl-search-light, .bl-ptop-search) {
+    background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.45));
+    box-shadow: inset 0 0 0 .75px #fff, inset 1px 1.4px 1px -.3px #fff, inset -1px -1.4px 1px -.4px rgba(37,99,235,.25), 0 14px 30px -12px rgba(30,64,140,.45);
+  }
+
+  /* patron top bar: logo left, profile right, one slim row */
+  html:root:root:root:root:root body .bl-ptop {
+    height: 52px !important; min-height: 0; flex-wrap: nowrap; row-gap: 0; padding: 0 14px !important; justify-content: space-between;
+  }
+  html:root:root:root:root:root body .bl-ptop-left { display: contents; }
+  html:root:root:root:root:root body .bl-ptop-brand { order: 1; flex: 1 1 auto; display: block; }
+  html:root:root:root:root:root body .bl-ptop .bl-userchip { order: 2; margin-left: auto; }
+  html:root:root:root:root:root body :is(.bl-pcollapse, .bl-ptop-search) { display: none !important; }
 }
   
 `;
