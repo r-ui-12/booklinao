@@ -839,7 +839,22 @@ html:root:root:root:root:root:root:root:not([data-theme="dark"]) body::before {
     radial-gradient(50% 45% at 92% 96%, rgba(6,182,212,.42), transparent 70%),
     linear-gradient(165deg, #dbeafe 0%, #9ec3ff 38%, #6fa0f8 72%, #6585ee 100%);
 }
-    
+
+/* ---- Safari: force proper painting of the panel + tool circles ---- */
+html:root:root:root:root:root:root:root body :is(.bl-pside, .bl-side) {
+  isolation: isolate; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+html:root:root:root:root:root:root:root body :is(.bl-pside, .bl-side) .bl-tool svg {
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  background-color: transparent !important;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03)) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  color: var(--side-text) !important;
+}
+html:root:root:root:root:root:root:not([data-theme="dark"]) body :is(.bl-pside, .bl-side) .bl-tool svg {
+  background-image: linear-gradient(180deg, rgba(37,99,235,.10), rgba(37,99,235,.04)) !important;
+}
+  
 `;
 
 export default function RootLayout({ children }) {
