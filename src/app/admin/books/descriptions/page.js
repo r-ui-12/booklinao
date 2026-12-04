@@ -15,7 +15,7 @@ export default async function DescriptionsPage() {
 
   return (
     <main className="mx-auto max-w-3xl p-6">
-      <Link href="/admin/books" className="mb-3 inline-block text-sm underline">← Back to books</Link>
+      
       <h1 className="mb-1 text-2xl font-bold">Books that need a description</h1>
       
       {error && <p className="mb-4 text-sm font-semibold text-red-600">Could not load: {error.message}</p>}
