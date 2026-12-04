@@ -1,6 +1,6 @@
 /* Admin UI polish */
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-content { padding: 6px 28px 40px; }
-html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-content > main { margin-left: 0 !important; margin-right: auto !important; padding: 0 !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-content > main { width: 100%; max-width: 1180px !important; margin-left: auto !important; margin-right: auto !important; padding: 0 !important; }
 @media (max-width: 600px) {
   html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-content { padding: 4px 16px 40px; }
   html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top { padding: 12px 16px 6px; }
@@ -9,10 +9,12 @@ html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-conten
 
 /* sticky top bar */
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top { position: sticky; top: 0; z-index: 40; isolation: isolate; padding: 14px 28px 8px; gap: 14px; }
-html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
-  -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top::before { content: ""; position: absolute; inset: -8px -40px -34px -40px; z-index: -1; pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent), linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent), linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top-right { gap: 10px; }
 
@@ -27,12 +29,11 @@ html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top .b
 
 /* info button + tooltip */
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-info { position: relative; width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: help;
-  font: italic 800 19px/1 Georgia, "Times New Roman", serif; color: var(--text); border: 1px solid var(--glass-border, rgba(255,255,255,.4));
-  background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.18));
-  -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: blur(12px) saturate(180%);
-  box-shadow: inset 1px 1.5px 1px -.5px rgba(255,255,255,.8), 0 8px 20px -10px rgba(30,64,140,.5);
+  font: italic 800 19px/1 Georgia, "Times New Roman", serif; color: var(--text); border: 0;
+  background: rgba(255,255,255,.04);
+  -webkit-backdrop-filter: blur(5px) saturate(190%) brightness(1.06); backdrop-filter: blur(5px) saturate(190%) brightness(1.06);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.55), inset 1.5px 2px 2px -1px rgba(255,255,255,.9), inset -1px -1.5px 2px -1px rgba(255,255,255,.35), 0 6px 14px -8px rgba(15,30,70,.3);
   transition: transform .7s cubic-bezier(.34,2.2,.5,1); }
-html[data-theme="dark"] body .bl-info { background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); }
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-info:hover { transform: scale(1.14) translateY(-1px); }
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-info:active { transform: scale(.9, 1.06); }
 .bl-info-wrap { position: relative; }
