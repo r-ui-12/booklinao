@@ -8,6 +8,7 @@ import { getPatronSession } from "@/lib/patronSession";
 import { coverColor, coverGlow } from "@/lib/cover";
 import { todayManila } from "@/lib/dates";
 import { expireStaleHolds, HOLD_DAYS } from "@/lib/reservations";
+import { formatAuthors } from "@/lib/authors";
 
 export const dynamic = "force-dynamic";
 
@@ -107,7 +108,7 @@ export default async function BookDetailPage({ params }) {
 
         <div>
           <h1>{book.title}</h1>
-          <p className="bl-by">by {book.author}</p>
+          <p className="bl-by">by {formatAuthors(book.author)}</p>
 
           <div className="bl-avail">
             <span className={"bl-pill" + (available ? "" : " bl-pill-out")}>
@@ -179,7 +180,7 @@ export default async function BookDetailPage({ params }) {
                     {s.title}
                   </div>
                   <p className="text-sm font-semibold text-black">{s.title}</p>
-                  <p className="text-xs text-gray-500">{s.author}</p>
+                  <p className="text-xs text-gray-500">{formatAuthors(s.author)}</p>
                 </Link>
               ))}
             </div>

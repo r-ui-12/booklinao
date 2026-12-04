@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ChatText from "./ChatText";
+import { formatAuthors } from "@/lib/authors";
 
 const CHIPS = ["What are your hours?", "How do I get a library card?", "Find a book about friendship"];
 
@@ -114,7 +115,7 @@ export default function ChatWidget() {
                         >
                           <span className="block text-sm font-semibold">{b.title}</span>
                           <span className="block text-xs text-gray-500">
-                            {b.author} · {b.available ? "Available" : "Checked out"}
+                            {formatAuthors(b.author)} · {b.available ? "Available" : "Checked out"}
                           </span>
                         </Link>
                       ))}

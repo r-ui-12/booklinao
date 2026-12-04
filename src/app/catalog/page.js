@@ -8,6 +8,7 @@ import { searchBooks } from "@/lib/search";
 import { getPatronSession } from "@/lib/patronSession";
 import { coverColor, coverGlow } from "@/lib/cover";
 import { SECTIONS } from "@/lib/sections";
+import { formatAuthors } from "@/lib/authors";
 
 export const dynamic = "force-dynamic";
 
@@ -169,7 +170,7 @@ export default async function CatalogPage({ searchParams }) {
                 <div className="bl-cover" style={{ background: coverColor(b.title) }}>{b.title}</div>
                 <div className="bl-card-body">
                   <p className="bl-card-title">{b.title}</p>
-                  <p className="bl-card-author">{b.author}</p>
+                  <p className="bl-card-author">{formatAuthors(b.author)}</p>
                   <span className={"bl-pill" + (available ? "" : " bl-pill-out")}>
                     {available ? "Available" : "Checked out"}
                   </span>

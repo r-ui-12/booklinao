@@ -18,6 +18,7 @@ const ICONS = {
 };
 
 ICONS.menu = '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
+ICONS.out = '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>';
 const GROUPS = [
   { label: "Front desk", items: [["/admin/circulation", "Circulation", "circ"], ["/admin/reservations", "Reservations", "res"]] },
   { label: "Catalog", items: [["/admin/books", "Books", "books"], ["/admin/books/import", "Import", "imp"], ["/admin/books/archive", "Archive", "books"]] },
@@ -64,7 +65,21 @@ export default function AdminShell({ name, logout, canManageStaff = false, child
   const current = GROUPS.flatMap((g) => g.items)
     .filter(([href]) => pathname === href || pathname.startsWith(href + "/"))
     .sort((a, b) => b[0].length - a[0].length)[0];
-
+    useEffect(() => {
+    const label = (current?.[1] ?? "").toLowerCase().trim();
+    const box = document.querySelector(".bl-content");
+    if (!label || !box) return;
+    const check = () => {
+      const h1 = box.querySelector("h1");
+      if (!h1) return;
+      const text = h1.textContent.toLowerCase().trim();
+      h1.style.display = text && (text.includes(label) || label.includes(text)) ? "none" : "";
+    };
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(box, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [pathname]);
   return (
     <div className="bl-admin">
       {open && <div className="bl-scrim" onClick={() => setOpen(false)} />}
@@ -84,6 +99,9 @@ export default function AdminShell({ name, logout, canManageStaff = false, child
             </div>
           ))}
         </nav>
+        <form action={logout}>
+          <button type="submit" className="bl-tool"><Icon name="out" />Sign out</button>
+        </form>
         <AppearanceSwitch />
         <Link href="/" className="bl-side-foot">View public site ↗</Link>
       </aside>
@@ -91,22 +109,14 @@ export default function AdminShell({ name, logout, canManageStaff = false, child
       <div className="bl-main-col">
         <header className="bl-top">
           <div className="bl-top-left">
-            
+            <p className="bl-top-title">{current?.[1] ?? "Staff console"}</p>
+          </div>
+          <div className="bl-top-right">
+            <BackButton fallback="/admin/circulation" roots={[]} />
             <span className="bl-userchip">
               <span className="bl-avatar">{(name ?? "?").trim().charAt(0).toUpperCase()}</span>
               {name}
             </span>
-            <BackButton
-              fallback="/admin/circulation"
-              roots={["/admin/circulation", "/admin/reservations", "/admin/books", "/admin/patrons", "/admin/analytics", "/admin/reports", "/admin/sms"]}
-            />
-            <p className="bl-top-title">{current?.[1] ?? "Staff console"}</p>
-          </div>
-          <div className="bl-top-right">
-            
-            <form action={logout}>
-              <button className="bl-btn bl-btn-sm">Sign out</button>
-            </form>
           </div>
         </header>
         <div className="bl-content">{children}</div>

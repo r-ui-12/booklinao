@@ -964,7 +964,12 @@ html:root:root[data-theme="dark"] .bl-darkart { display: block; }
     color: rgba(255,255,255,.8) !important; -webkit-text-fill-color: rgba(255,255,255,.8);
   }
 }
-  
+
+html:root:root:root:root body .bl-top-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+html:root:root:root:root body .bl-top-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.bl-side form { margin: 0; }
+.bl-side form .bl-tool { width: 100%; }
+
 `;
 
 export default function RootLayout({ children }) {

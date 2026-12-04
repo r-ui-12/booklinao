@@ -6,6 +6,7 @@ import FloatingBooks from "@/components/FloatingBooks";
 import { getPatronSession } from "@/lib/patronSession";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { coverColor, coverGlow } from "@/lib/cover";
+import { formatAuthors } from "@/lib/authors";
 
 export const dynamic = "force-dynamic";
 
@@ -98,7 +99,7 @@ export default async function HomePage() {
               <div className="bl-cover" style={{ background: coverColor(b.title) }}>{b.title}</div>
               <div className="bl-card-body">
                 <p className="bl-card-title">{b.title}</p>
-                <p className="bl-card-author">{b.author}</p>
+                <p className="bl-card-author">{formatAuthors(b.author)}</p>
                 <span className={"bl-pill" + (b.available_copies > 0 ? "" : " bl-pill-out")}>
                   {b.available_copies > 0 ? "Available" : "Checked out"}
                 </span>
