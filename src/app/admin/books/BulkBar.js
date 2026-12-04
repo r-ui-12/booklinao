@@ -57,10 +57,7 @@ export default function BulkBar() {
         <button name="mode" value="confirmdesc" disabled={pending || !count} className={btn}>✓ Descriptions correct</button>
       </div>
 
-      <p className="mt-2 text-xs text-gray-500">
-        Tick books, pick a section, then press an action. &quot;Mark tags as correct&quot; keeps their sections as they are and
-        removes the AI badge.
-      </p>
+      
       {state && <p className={`mt-1 text-xs font-semibold ${state.ok ? "text-green-600" : "text-red-600"}`}>{state.message}</p>}
     </form>
   );

@@ -181,10 +181,7 @@ export default function ReportForm({ month, monthLabel, year, lib, sections, oth
       <Detail label="Official name" value={lib.name} />
 
       <h2 className={h2}>Library collection: utilization</h2>
-      <p className="mb-2 text-xs text-gray-500">
-        &quot;Checked out&quot; is counted automatically from the loans. Add in-library use (readers who used a book
-        without borrowing it) in the second column. Write 0 if not used.
-      </p>
+      
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>

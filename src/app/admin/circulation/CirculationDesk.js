@@ -60,11 +60,10 @@ export default function CirculationDesk({ initialCard = "" }) {
 
   return (
     <section className="mb-8 rounded-2xl border border-gray-200 p-5">
-      <h2 className="mb-4 text-lg font-bold">Check out a book</h2>
 
       <Combobox
-        label="1. Find the patron"
-        placeholder="Type a name, card number, or mobile number"
+        label=""
+        placeholder="Search patron"
         type="patron"
         selected={patron}
         onSelect={pickPatron}
@@ -185,8 +184,8 @@ export default function CirculationDesk({ initialCard = "" }) {
       {patron && (
         <div className="mt-5">
           <Combobox
-            label="2. Find another book to check out"
-            placeholder="Type a title, author, accession number, or ISBN"
+            label=""
+            placeholder="Search book"
             type="book"
             selected={book}
             onSelect={setBook}

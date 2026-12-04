@@ -36,16 +36,10 @@ export default async function ArchivePage() {
   return (
     <main className="mx-auto max-w-5xl p-6">
       <h1 className="mb-1 text-2xl font-bold">Archive &amp; weeding</h1>
-      <p className="mb-6 text-sm text-gray-500">
-        Archived books are hidden from the public catalog but kept with their history. Restore them any time.
-      </p>
+      
 
       <h2 className="mb-1 text-lg font-bold">Weeding suggestions ({candidates.length})</h2>
-      <p className="mb-3 text-xs text-gray-500">
-        Not borrowed in the last {Math.round(WEEDING.UNUSED_DAYS / 365 * 10) / 10} years, in the collection for over{" "}
-        {Math.round(WEEDING.MIN_AGE_DAYS / 365 * 10) / 10} year(s), all copies on the shelf, no reservations.
-        These are suggestions only. The librarian decides.
-      </p>
+      
       <div className="mb-10 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>

@@ -78,7 +78,7 @@ export default async function AnalyticsPage() {
   return (
     <main className="mx-auto max-w-5xl p-6">
       <h1 className="mb-1 text-2xl font-bold">Analytics</h1>
-      <p className="mb-6 text-xs text-gray-500">Live numbers from the library&apos;s records, covering all time.</p>
+      
 
       <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Card label="Titles" value={Number(c.titles ?? 0)} sub={`${Number(c.copies_available ?? 0)} of ${Number(c.copies_total ?? 0)} copies on the shelf`} />
@@ -116,22 +116,20 @@ export default async function AnalyticsPage() {
       <div className="grid gap-8 md:grid-cols-2">
         <section>
           <h2 className="mb-1 text-lg font-bold">Peak hours</h2>
-          <p className="mb-3 text-xs text-gray-500">
-            When books are checked out ({timedLoans} loan{timedLoans === 1 ? "" : "s"} with a recorded time).
-          </p>
+          
           <BarChart data={HOURS.map((h) => ({ label: hourLabel(h), value: hourMap[h] ?? 0 }))} />
         </section>
 
         <section>
           <h2 className="mb-1 text-lg font-bold">Busiest days</h2>
-          <p className="mb-3 text-xs text-gray-500">Checkouts by day of the week.</p>
+          
           <BarChart data={DAY_ORDER.map((d) => ({ label: DAY_NAMES[d], value: dayMap[d] ?? 0 }))} />
         </section>
       </div>
 
       <section className="mt-8">
         <h2 className="mb-1 text-lg font-bold">Unmet demand</h2>
-        <p className="mb-3 text-xs text-gray-500">Searches that found nothing (anonymous). Ideas for new acquisitions.</p>
+        
         {(unmet.data ?? []).length === 0 && <p className="text-sm text-gray-500">No failed searches yet.</p>}
         <ul className="space-y-1 text-sm">
           {(unmet.data ?? []).map((u) => (
@@ -145,14 +143,11 @@ export default async function AnalyticsPage() {
 
       <section className="mt-8">
         <h2 className="mb-1 text-lg font-bold">AI briefing</h2>
-        <p className="mb-3 text-xs text-gray-500">A short summary written from the numbers above. No patron data is sent.</p>
+        
         <SummaryButton />
       </section>
 
-      <p className="mt-8 text-xs text-gray-500">
-        Overdue rate = loans returned after their due date, plus loans overdue right now, divided by all loans.
-        Peak hours only include checkouts made after the time-recording update.
-      </p>
+      
     </main>
   );
 }

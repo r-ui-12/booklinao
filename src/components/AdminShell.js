@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Logo from "./Logo";
 import AppearanceSwitch from "./AppearanceSwitch";
 import BackButton from "./BackButton";
+import SignOutButton from "./SignOutButton";
 
 const ICONS = {
   circ: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
@@ -26,6 +27,31 @@ const GROUPS = [
   { label: "Insights", items: [["/admin/analytics", "Analytics", "chart"], ["/admin/reports", "Reports", "chart"], ["/admin/reports/monthly", "PLD monthly report", "chart"], ["/admin/sms", "Reminders", "bell"]] },
 ];
 
+const GUIDES = {
+  "/admin/circulation": ["Check out & return", ["Search a patron by name, card or mobile number.", "Check their physical ID, then search a book and press the arrow icon.", "Current loans are listed below: use the circular arrows to renew and the return icon to mark returned."]],
+  "/admin/reservations": ["Holds", ["A patron picks up a held book at the desk.", "Check it out to them in Circulation and the reservation completes."]],
+  "/admin/books/new": ["Add a book", ["Type an ISBN and press Look up to auto-fill, or enter everything by hand."]],
+  "/admin/books/descriptions": ["Missing descriptions", ["Type a short description for each book and save it.", "Saved books leave this list. Use Search the web if you need to look one up."]],
+  "/admin/books/import": ["Import from the accession book", ["Photograph a page, let the reader extract the text, correct it, then import.", "Duplicates are skipped. Handwriting is read less accurately, so always check the rows."]],
+  "/admin/books/archive": ["Archive & weeding", ["Archived books are hidden from the public catalog but kept with their history. Restore any time.", "Weeding suggestions are books not borrowed for a long time. They are suggestions only; the librarian decides."]],
+  "/admin/books": ["Books", ["Plus icon adds a book; scissors opens archive & weeding.", "Tick books, pick a section, then press an action. Mark tags as correct keeps sections and removes the AI badge.", "The AI panels sort untagged books and write missing descriptions. Please review their work."]],
+  "/admin/patrons/new": ["Register a patron", ["Check the person's physical ID first, then enter the details exactly as shown on it."]],
+  "/admin/patrons": ["Patrons", ["Search by name, card number, mobile or email.", "Use the icons on each row to edit, deactivate or reset a password."]],
+  "/admin/staff": ["Staff", ["Each staff member should have their own account.", "Deactivate an account instead of deleting it."]],
+  "/admin/analytics": ["Analytics", ["Live numbers from the library's records, covering all time.", "Overdue rate = loans returned late plus loans overdue now, divided by all loans.", "Peak hours only include checkouts made after the time-recording update."]],
+  "/admin/reports/monthly": ["PLD monthly report", ["Same order as the official form. Fill the blank boxes once, save, then use the copy icons while filling in the official website.", "Checked out is counted from the loans. Add in-library use in the second column; write 0 if none."]],
+  "/admin/reports": ["Reports", ["Use Monthly with the month box, or Yearly with the year box."]],
+  "/admin/sms": ["Reminders", ["Emails are sent automatically every morning: due tomorrow, overdue, and reservation ready.", "Shows the most recent 100. Failed means the email could not be sent; check the email settings."]],
+};
+
+const IC_RULES = [
+  [/^archive (&|and) weeding$/, "weed"], [/^\+?\s*add a book$/, "plus"], [/^\+?\s*register a patron$/, "userplus"],
+  [/^search$/, "search"], [/^edit$/, "edit"], [/^change$/, "edit"], [/^archive$/, "archive"], [/^restore/, "restore"],
+  [/^delete/, "trash"], [/^deactivate/, "ban"], [/^reactivate/, "ok"], [/^renew/, "renew"], [/^(mark returned|return)$/, "ret"],
+  [/^check out$/, "out"], [/^cancel( reservation| hold)?$/, "x", true], [/^remove$/, "x"], [/^send (now|reminders)/, "send"],
+  [/^print/, "print"], [/^copy$/, "copy"], [/^reset password/, "key"], [/^write missing descriptions/, "edit"],
+];
+
 function Icon({ name }) {
   return (
     <svg
@@ -33,6 +59,26 @@ function Icon({ name }) {
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
       dangerouslySetInnerHTML={{ __html: ICONS[name] }}
     />
+  );
+}
+
+function InfoTip({ pathname }) {
+  const [open, setOpen] = useState(false);
+  const key = Object.keys(GUIDES).sort((a, b) => b.length - a.length).find((k) => pathname === k || pathname.startsWith(k + "/"));
+  useEffect(() => setOpen(false), [pathname]);
+  if (!key) return null;
+  const [title, lines] = GUIDES[key];
+  return (
+    <span className="bl-info-wrap" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" className="bl-info" aria-label={"How to use: " + title} aria-expanded={open}
+        onClick={() => setOpen((o) => !o)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}>i</button>
+      {open && (
+        <div className="bl-info-pop" role="tooltip">
+          <b>{title}</b>
+          <ul>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+        </div>
+      )}
+    </span>
   );
 }
 
@@ -80,6 +126,32 @@ export default function AdminShell({ name, logout, canManageStaff = false, child
     mo.observe(box, { childList: true, subtree: true });
     return () => mo.disconnect();
   }, [pathname]);
+
+    useEffect(() => {
+    const box = document.querySelector(".bl-content");
+    if (!box) return;
+    const run = () => {
+      box.querySelectorAll("button, a").forEach((el) => {
+        if (el.closest(".bl-tabbar") || el.dataset.noic !== undefined) return;
+        if ([...el.childNodes].some((n) => n.nodeType === 1)) return;
+        const raw = el.textContent.replace(/→/g, "").replace(/\s+/g, " ").trim();
+        const t = raw.toLowerCase().replace(/^\+\s*/, "+");
+        const hit = t && IC_RULES.find(([re, , rowOnly]) => re.test(t) && (!rowOnly || el.closest("tr, li")));
+        if (hit) {
+          if (el.dataset.ic !== hit[1]) el.dataset.ic = hit[1];
+          const tip = raw.replace(/^\+\s*/, "");
+          if (el.getAttribute("title") !== tip) { el.setAttribute("title", tip); el.setAttribute("aria-label", tip); }
+        } else if (el.dataset.ic) {
+          delete el.dataset.ic;
+        }
+      });
+    };
+    run();
+    const mo = new MutationObserver(run);
+    mo.observe(box, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
+  }, [pathname]);
+
   return (
     <div className="bl-admin">
       {open && <div className="bl-scrim" onClick={() => setOpen(false)} />}
@@ -99,9 +171,7 @@ export default function AdminShell({ name, logout, canManageStaff = false, child
             </div>
           ))}
         </nav>
-        <form action={logout}>
-          <button type="submit" className="bl-tool"><Icon name="out" />Sign out</button>
-        </form>
+        <SignOutButton action={logout} className="bl-tool"><Icon name="out" />Sign out</SignOutButton>
         <AppearanceSwitch />
         <Link href="/" className="bl-side-foot">View public site ↗</Link>
       </aside>
@@ -109,10 +179,11 @@ export default function AdminShell({ name, logout, canManageStaff = false, child
       <div className="bl-main-col">
         <header className="bl-top">
           <div className="bl-top-left">
+            <BackButton fallback="/admin/circulation" roots={[]} />
             <p className="bl-top-title">{current?.[1] ?? "Staff console"}</p>
           </div>
           <div className="bl-top-right">
-            <BackButton fallback="/admin/circulation" roots={[]} />
+            <InfoTip pathname={pathname} />
             <span className="bl-userchip">
               <span className="bl-avatar">{(name ?? "?").trim().charAt(0).toUpperCase()}</span>
               {name}

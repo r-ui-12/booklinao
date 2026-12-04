@@ -34,10 +34,7 @@ export default async function MonthlyReportPage({ searchParams }) {
   return (
     <main className="mx-auto max-w-3xl p-6">
       <h1 className="mb-1 text-2xl font-bold">Monthly report for the Public Libraries Division</h1>
-      <p className="mb-4 text-xs text-gray-500">
-        Same order as the official form. Fill the blank boxes once, save, then use Copy beside each field when
-        filling in the official website.
-      </p>
+      
       <form className="no-print mb-2 flex items-end gap-3">
         <input name="month" type="month" defaultValue={month} className="rounded-lg border border-gray-300 px-3 py-2 text-sm" />
         <button className="rounded-full border border-gray-300 px-5 py-2 text-sm font-semibold">Show month</button>

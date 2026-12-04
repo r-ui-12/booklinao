@@ -28,10 +28,7 @@ export default async function StaffPage() {
   return (
     <main className="mx-auto max-w-4xl p-6">
       <h1 className="mb-1 text-2xl font-bold">Staff accounts</h1>
-      <p className="mb-5 text-xs text-gray-500">
-        Each staff member should have their own account. Deactivate an account instead of deleting it.
-      </p>
-
+      
       <StaffForm />
 
       {error && <p className="mb-3 text-sm font-semibold text-red-600">Could not load staff: {error.message}</p>}

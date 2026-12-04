@@ -42,9 +42,6 @@ export default async function ReservationsPage() {
   return (
     <main className="mx-auto max-w-5xl p-6">
       <h1 className="mb-1 text-2xl font-bold">Reservations</h1>
-      <p className="mb-6 text-xs text-gray-500">
-        A patron picks up a held book at the desk. Check it out to them in Circulation and the reservation completes.
-      </p>
 
       {error && <p className="mb-4 text-sm font-semibold text-red-600">Could not load reservations: {error.message}</p>}
 

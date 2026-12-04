@@ -35,9 +35,7 @@ export default function TagPanel({ untagged }) {
   return (
     <div className="mb-4 rounded border border-blue-200 bg-blue-50 p-3 text-sm text-black">
       <p className="font-semibold">{untagged} book(s) have no section yet.</p>
-      <p className="mb-2 text-xs text-gray-600">
-        AI can sort them from their title, author and details. Check its work afterwards and fix any mistakes.
-      </p>
+      
       <button
         onClick={run}
         disabled={busy}

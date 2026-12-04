@@ -7,6 +7,7 @@ import { supabaseServer } from "@/lib/supabaseServer";
 import { todayManila } from "@/lib/dates";
 import { expireStaleHolds, parseStamp, HOLD_DAYS } from "@/lib/reservations";
 import { patronLogout } from "./actions";
+import SignOutButton from "@/components/SignOutButton";
 import { POLICY, onProbation } from "@/lib/policy";
 
 export const dynamic = "force-dynamic";
@@ -70,9 +71,7 @@ export default async function AccountPage() {
             </p>
           </div>
           <div className="flex flex-col items-end gap-2 text-sm">
-            <form action={patronLogout}>
-              <button className="rounded border border-gray-300 px-4 py-1.5 font-semibold text-black">Sign out</button>
-            </form>
+            <SignOutButton action={patronLogout} className="rounded border border-gray-300 px-4 py-1.5 font-semibold text-black">Sign out</SignOutButton>
             <Link href="/account/password" className="text-gray-500 underline">Change password</Link>
           </div>
         </div>

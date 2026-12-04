@@ -31,10 +31,7 @@
      return (
        <main className="mx-auto max-w-5xl p-6">
         <h1 className="mb-1 text-2xl font-bold">Email reminders</h1>
-        <p className="mb-4 text-xs text-gray-500">
-          Sent automatically every morning to the patron&apos;s email: due tomorrow, overdue, and reservation ready.
-          Showing the most recent 100. &quot;Failed&quot; means the email could not be sent, so check the email settings.
-        </p>
+        
         <SendNowButton />
 
          {error && <p className="mb-4 text-sm font-semibold text-red-600">Could not load the log: {error.message}</p>}

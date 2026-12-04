@@ -42,10 +42,7 @@ export default function DescribePanel({ missing }) {
   return (
     <div className="mb-4 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-black">
       <p className="font-semibold">{missing} book(s) have no description yet.</p>
-      <p className="mb-2 text-xs text-gray-600">
-        It looks up the real description by ISBN first. For the rest, AI writes a short one only if it recognizes the
-        book, otherwise it leaves it blank. Please review the AI ones.
-      </p>
+      
       <button
         onClick={run}
         disabled={busy}

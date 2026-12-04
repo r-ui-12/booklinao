@@ -38,9 +38,7 @@ export default function NewPatronPage() {
   return (
     <main className="mx-auto max-w-xl p-6">
       <h1 className="text-2xl font-bold mb-1">Register a Patron</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        Check the person&apos;s physical ID first, then enter the details exactly as shown on it.
-      </p>
+      
 
       {state?.ok && (
         <div className="mb-6 rounded border border-green-300 bg-green-50 p-4">

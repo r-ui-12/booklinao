@@ -67,9 +67,7 @@ export default function AddBookPage() {
   return (
     <main className="mx-auto max-w-xl p-6">
       <h1 className="text-2xl font-bold mb-1">Add a Book</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        Type an ISBN and press Look up to auto-fill, or enter everything by hand.
-      </p>
+      
 
       <form action={formAction} className="space-y-4">
         <div>

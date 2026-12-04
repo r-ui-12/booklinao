@@ -40,7 +40,7 @@ export default async function ReportsPage({ searchParams }) {
         </a>
         <PrintButton />
       </form>
-      <p className="no-print mb-5 text-xs text-gray-500">Use Monthly with the month box, or Yearly with the year box.</p>
+      
 
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
         {Object.entries(r.summary).map(([k, v]) => (

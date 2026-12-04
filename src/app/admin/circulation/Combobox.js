@@ -83,7 +83,7 @@ export default function Combobox({ label, placeholder, type, selected, onSelect,
 
   return (
     <div ref={boxRef} className="relative">
-      <label className="mb-1 block text-sm font-semibold">{label}</label>
+      {label ? <label className="mb-1 block text-sm font-semibold">{label}</label> : null}
 
       {selected ? (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-300 bg-gray-50 px-4 py-2.5 text-black">
