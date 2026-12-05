@@ -3,7 +3,6 @@ import SiteExtras from "@/components/SiteExtras";
 import LiquidGlass from "@/components/LiquidGlass";
 import LightArt from "@/components/LightArt";
 import DarkArt from "@/components/DarkArt";
-import SiteExtras from "@/components/SiteExtras";
 import DialogHost from "@/components/DialogHost";
 import Tooltips from "@/components/Tooltips";
 
