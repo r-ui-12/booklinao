@@ -26,6 +26,27 @@ export default function ChatWidget() {
   const [drag, setDrag] = useState(false);
   const [tilt, setTilt] = useState(0);
 
+    // never let the panel end up off-screen (e.g. when the chat grows taller)
+  useEffect(() => {
+    if (!shown || !panelRef.current) return;
+    const fit = () => {
+      const el = panelRef.current;
+      if (!el || dragRef.current) return;
+      const r = el.getBoundingClientRect();
+      let dx = 0, dy = 0;
+      if (r.top < 12) dy = 12 - r.top;
+      else if (r.bottom > window.innerHeight - 8) dy = window.innerHeight - 8 - r.bottom;
+      if (r.left < 8) dx = 8 - r.left;
+      else if (r.right > window.innerWidth - 8) dx = window.innerWidth - 8 - r.right;
+      if (dx || dy) setPos((p) => ({ x: p.x + dx, y: p.y + dy }));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(panelRef.current);
+    window.addEventListener("resize", fit);
+    return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
+  }, [shown]);
+
   // keep the panel mounted for a moment so the close animation can play
   useEffect(() => {
     if (open) { setShown(true); return; }
@@ -34,7 +55,10 @@ export default function ChatWidget() {
   }, [open]);
 
   function onDragStart(e) {
-    if (e.target.closest("button")) return;
+    const inHead = e.target.closest(".bl-chat-head");
+    if (e.target.closest("button, input, textarea, a")) return;
+    if (!inHead && e.target.closest("p, li")) return;          // let people select message text
+    if (!inHead && e.pointerType === "touch") return;          // keep touch scrolling in the chat
     e.currentTarget.setPointerCapture(e.pointerId);
     setDrag(true);
     dragRef.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y };
@@ -88,7 +112,12 @@ export default function ChatWidget() {
       {shown && (
         <div
           ref={panelRef}
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
           style={{
+            cursor: drag ? "grabbing" : "grab",
             transform: `translate(${pos.x}px, ${pos.y}px) scale(${drag ? 1.04 : 1}) rotate(${tilt}deg)`,
             transition: drag ? "transform .14s ease-out" : "transform .8s cubic-bezier(.34,2.2,.5,1)",
           }}
@@ -96,11 +125,7 @@ export default function ChatWidget() {
         >
         <div className={"bl-chat-panel flex max-h-[70vh] w-full flex-col overflow-hidden rounded-3xl text-black " + (open ? "is-in" : "is-out")}>
           <div
-            onPointerDown={onDragStart}
-            onPointerMove={onDragMove}
-            onPointerUp={onDragEnd}
-            onPointerCancel={onDragEnd}
-            style={{ cursor: "grab", touchAction: "none" }}
+            style={{ touchAction: "none" }}
             className="bl-chat-head flex items-center justify-between bg-black px-5 py-4 text-white"
           >
             <div>
@@ -194,6 +219,8 @@ export default function ChatWidget() {
           @keyframes bl-chat-out{to{opacity:0;transform:scale(.4) translateY(40px)}}
           .bl-chat .bl-chat-panel .bl-chat-head{background:linear-gradient(135deg,color-mix(in srgb,var(--primary,#2563eb) 80%,transparent),color-mix(in srgb,var(--primary,#2563eb) 55%,transparent));color:var(--on-primary,#fff)}
           .bl-chat .bl-chat-panel .bg-white{background:color-mix(in srgb,var(--surface,#fff) 68%,transparent)}
+          .bl-chat-panel button,.bl-chat-panel a{cursor:pointer}
+          .bl-chat-panel p,.bl-chat-panel input{cursor:text}
           .bl-chat .bl-chat-panel input{background:color-mix(in srgb,var(--surface,#fff) 70%,transparent)}
         `}</style>
         </div>
