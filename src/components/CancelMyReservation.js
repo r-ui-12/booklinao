@@ -2,13 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { cancelMyReservation } from "@/app/account/actions";
+import { askConfirm } from "@/lib/dialog";
 
 export default function CancelMyReservation({ reservationId, title }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
 
-  const onClick = () => {
-    if (!confirm(`Cancel your reservation for "${title}"?`)) return;
+  const onClick = async () => {
+    if (!(await askConfirm(`Cancel your reservation for "${title}"?`))) return;
     setError("");
     startTransition(async () => {
       const res = await cancelMyReservation(reservationId);

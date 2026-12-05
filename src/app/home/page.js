@@ -7,6 +7,8 @@ import { getPatronSession } from "@/lib/patronSession";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { coverColor, coverGlow } from "@/lib/cover";
 import { formatAuthors } from "@/lib/authors";
+import MiniCalendar from "@/components/MiniCalendar";
+import { todayManila } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +36,8 @@ export default async function HomePage() {
   const newest = (recent ?? []).slice(0, 6);
   const firstName = (session.name ?? "").trim().split(" ")[0] || "reader";
   const ready = (reservations ?? []).filter((r) => r.status === "Ready").length;
+  const dues = {};
+  for (const l of loans ?? []) dues[l.due_date] = (dues[l.due_date] ?? 0) + 1;
   const nextDue = (loans ?? []).map((l) => l.due_date).sort()[0];
 
   return (
@@ -42,6 +46,7 @@ export default async function HomePage() {
 
       <div className="bl-hero-wrap">
         <StarField />
+        <MiniCalendar today={todayManila()} dues={dues} />
         <div className="bl-hero">
           <div>
             <div className="bl-eyebrow">

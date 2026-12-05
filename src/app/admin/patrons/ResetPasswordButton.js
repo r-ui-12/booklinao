@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { resetPatronPassword } from "./actions";
+import { guardSubmit } from "@/lib/dialog";
 
 export default function ResetPasswordButton({ patronId, name }) {
   const [state, formAction, pending] = useActionState(resetPatronPassword.bind(null, patronId), null);
@@ -9,11 +10,7 @@ export default function ResetPasswordButton({ patronId, name }) {
   return (
     <form
       action={formAction}
-      onSubmit={(e) => {
-        if (!confirm(`Create a new temporary password for ${name}? Their old password will stop working.`)) {
-          e.preventDefault();
-        }
-      }}
+      onSubmit={(e) => guardSubmit(e, `Create a new temporary password for ${name}? Their old password will stop working.`)}
     >
       <button disabled={pending} className="underline disabled:opacity-50">
         {pending ? "Working…" : "Reset password"}

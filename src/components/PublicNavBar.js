@@ -8,6 +8,7 @@ import AppearanceSwitch from "./AppearanceSwitch";
 import BackButton from "./BackButton";
 import { SoundFX } from "@/lib/sound";
 import { LIBRARY } from "@/lib/library";
+import SignOutButton from "./SignOutButton";
 
 const ICONS = {
   home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
@@ -24,6 +25,7 @@ const ICONS = {
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   guide: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
 };
 
@@ -53,7 +55,7 @@ const PATRON_LINKS = [
   ["/visit", "Visit the library", "visit"],
 ];
 
-export default function PublicNavBar({ patronName }) {
+export default function PublicNavBar({ patronName, logout }) {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -204,6 +206,7 @@ export default function PublicNavBar({ patronName }) {
             <Icon name={muted ? "soundOff" : "soundOn"} />
             {muted ? "Sound off" : "Sound on"}
           </button>
+          {patronName && logout && <SignOutButton action={logout} className="bl-tool"><Icon name="out" />Sign out</SignOutButton>}
           <AppearanceSwitch />
         </div>
       </aside>

@@ -9,12 +9,14 @@ html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-conten
 
 /* sticky top bar */
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top { position: sticky; top: 0; z-index: 40; isolation: isolate; padding: 14px 28px 8px; gap: 14px; }
-html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top::before { content: ""; position: absolute; inset: -8px -40px -34px -40px; z-index: -1; pointer-events: none;
+html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top::before { content: ""; position: absolute; inset: -8px 0 -34px -40px; z-index: -1; pointer-events: none;
   background: color-mix(in srgb, var(--bg) 55%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent), linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
-  mask-image: linear-gradient(to bottom, #000 35%, transparent), linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent), linear-gradient(to right, transparent, #000 48px);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent), linear-gradient(to right, transparent, #000 48px);
   -webkit-mask-composite: source-in; mask-composite: intersect; }
+html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-side { z-index: 50; }
+@media (max-width: 960px) { html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top::before { inset: -8px 0 -34px 0; } }
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top-right { gap: 10px; }
 

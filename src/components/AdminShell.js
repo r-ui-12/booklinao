@@ -140,7 +140,7 @@ export default function AdminShell({ name, logout, canManageStaff = false, child
         if (hit) {
           if (el.dataset.ic !== hit[1]) el.dataset.ic = hit[1];
           const tip = raw.replace(/^\+\s*/, "");
-          if (el.getAttribute("title") !== tip) { el.setAttribute("title", tip); el.setAttribute("aria-label", tip); }
+          if (el.getAttribute("data-tip") !== tip) { el.setAttribute("data-tip", tip); el.setAttribute("aria-label", tip); }
         } else if (el.dataset.ic) {
           delete el.dataset.ic;
         }

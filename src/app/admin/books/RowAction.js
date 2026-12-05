@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { archiveBook, restoreBook, deleteArchivedBook } from "./archiveActions";
+import { guardSubmit } from "@/lib/dialog";
 
 const ACTIONS = { archive: archiveBook, restore: restoreBook, remove: deleteArchivedBook };
 
@@ -10,7 +11,7 @@ export default function RowAction({ kind, bookId, label, confirmText, reasons })
   return (
     <form
       action={formAction}
-      onSubmit={(e) => { if (confirmText && !confirm(confirmText)) e.preventDefault(); }}
+      onSubmit={(e) => { if (confirmText) guardSubmit(e, confirmText); }}
       className="inline-flex flex-wrap items-center gap-2"
     >
       {reasons && (

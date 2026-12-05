@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import Combobox from "./Combobox";
-import { checkoutBook, returnLoan, idStatus, confirmIdChecked, logVisit } from "./actions"; 
+import { checkoutBook, returnLoan, idStatus, confirmIdChecked, logVisit } from "./actions";
+import { askConfirm } from "@/lib/dialog";
 
 export default function CirculationDesk({ initialCard = "" }) {
   const [qrPending, setQrPending] = useState(false);
@@ -53,8 +54,8 @@ export default function CirculationDesk({ initialCard = "" }) {
 
   const checkoutSelected = () => run(() => checkoutBook(patron.id, book.id), () => setBook(null));
   const checkoutHold = (h) => run(() => checkoutBook(patron.id, h.book_id));
-  const doReturn = (l) => {
-    if (!confirm(`Mark "${l.title}" as returned?`)) return;
+  const doReturn = async (l) => {
+    if (!(await askConfirm(`Mark "${l.title}" as returned?`))) return;
     run(() => returnLoan(l.loan_id));
   };
 

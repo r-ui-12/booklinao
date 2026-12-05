@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { cancelReservation } from "./actions";
+import { guardSubmit } from "@/lib/dialog";
 
 export default function CancelButton({ reservationId, title }) {
   const [state, formAction, pending] = useActionState(cancelReservation.bind(null, reservationId), null);
@@ -9,9 +10,7 @@ export default function CancelButton({ reservationId, title }) {
   return (
     <form
       action={formAction}
-      onSubmit={(e) => {
-        if (!confirm(`Cancel this reservation for "${title}"?`)) e.preventDefault();
-      }}
+      onSubmit={(e) => guardSubmit(e, `Cancel this reservation for "${title}"?`)}
       className="inline"
     >
       <button disabled={pending} className="text-red-600 underline disabled:opacity-50">

@@ -2,13 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { setPatronStatus, deletePatron } from "./actions";
+import { askConfirm } from "@/lib/dialog";
 
 export default function PatronStatusActions({ patronId, name, status }) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
 
-  const run = (fn, confirmText) => {
-    if (confirmText && !confirm(confirmText)) return;
+  const run = async (fn, confirmText) => {
+    if (confirmText && !(await askConfirm(confirmText))) return;
     setMsg("");
     start(async () => {
       const r = await fn();

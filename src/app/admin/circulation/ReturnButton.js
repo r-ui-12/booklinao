@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { returnLoan } from "./actions";
+import { guardSubmit } from "@/lib/dialog";
 
 export default function ReturnButton({ loanId, title }) {
   const [state, formAction, pending] = useActionState(returnLoan.bind(null, loanId), null);
@@ -9,9 +10,7 @@ export default function ReturnButton({ loanId, title }) {
   return (
     <form
       action={formAction}
-      onSubmit={(e) => {
-        if (!confirm(`Mark "${title}" as returned?`)) e.preventDefault();
-      }}
+      onSubmit={(e) => guardSubmit(e, `Mark "${title}" as returned?`)}
       className="inline"
     >
       <button disabled={pending} className="underline disabled:opacity-50">
