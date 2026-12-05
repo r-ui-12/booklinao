@@ -15,7 +15,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top::b
   -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent), linear-gradient(to right, transparent, #000 48px);
   mask-image: linear-gradient(to bottom, #000 35%, transparent), linear-gradient(to right, transparent, #000 48px);
   -webkit-mask-composite: source-in; mask-composite: intersect; }
-html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-side { z-index: 50; }
+@media (min-width: 961px) { html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-side { z-index: 50; } }
 @media (max-width: 960px) { html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top::before { inset: -8px 0 -34px 0; } }
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
 html:root:root:root:root:root:root:root:root:root:root:root:root body .bl-top-right { gap: 10px; }
