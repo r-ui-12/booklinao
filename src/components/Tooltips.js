@@ -15,25 +15,30 @@ export default function Tooltips() {
       cur.current = null;
       setTip(null);
     };
-    const textOf = (el) => {
-      const t = el.getAttribute("title");
-      if (t) {
-        el.setAttribute("data-tip", t);
-        el.removeAttribute("title");
-      }
-      return el.getAttribute("data-tip") || el.getAttribute("aria-label") || "";
-    };
     const over = (e) => {
-      const el = e.target.closest?.("[data-tip], [title], button, a, [role='button'], summary");
-      if (!el || el === cur.current) return;
+      let found = null;
+      let text = "";
+      for (let n = e.target; n && n !== document.body; n = n.parentElement) {
+        if (n.hasAttribute?.("data-notip")) break;
+        const t = n.getAttribute?.("title");
+        if (t) {            // take over the native tooltip so we don't get two
+          n.setAttribute("data-tip", t);
+          n.removeAttribute("title");
+        }
+        let tx = n.getAttribute?.("data-tip");
+        if (!tx && n.matches?.("button, a, [role='button'], summary")) {
+          const al = n.getAttribute("aria-label");
+          const vis = (n.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+          if (al && al.trim().toLowerCase() !== vis) tx = al;
+        }
+        if (tx && tx.trim()) { found = n; text = tx.trim(); break; }
+      }
+      if (found && found === cur.current) return;
       hide();
-      if (el.hasAttribute("data-notip")) return;
-      const text = textOf(el).trim();
-      const visible = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-      if (!text || text.toLowerCase() === visible) return;
-      cur.current = el;
+      if (!found) return;
+      cur.current = found;
       timer.current = setTimeout(() => {
-        const r = el.getBoundingClientRect();
+        const r = found.getBoundingClientRect();
         const below = r.top < 56;
         setTip({
           text,

@@ -94,18 +94,23 @@ export default function MiniCalendar({ today, dues = {} }) {
       <style>{`
         .bl-mc-wrap{position:absolute;top:18px;right:22px;z-index:6}
         @media (max-width:600px){.bl-mc-wrap{top:12px;right:14px}}
-        .bl-mc-chip{position:relative;width:64px;height:68px;padding:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;
-          color:var(--hero-text,#0f2347);border:0;background:rgba(255,255,255,.05);
-          -webkit-backdrop-filter:blur(5px) saturate(190%) brightness(1.06);backdrop-filter:blur(5px) saturate(190%) brightness(1.06);
-          box-shadow:inset 0 0 0 .5px rgba(255,255,255,.6),inset 1.5px 2px 2px -1px rgba(255,255,255,.9),inset -1px -1.5px 2px -1px rgba(255,255,255,.35),0 10px 22px -12px rgba(15,30,70,.4);
+        .bl-mc-chip{position:relative;width:86px;height:92px;padding:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;
+          color:var(--hero-text,#0f2347);border:0;background:rgba(255,255,255,.07);
+          -webkit-backdrop-filter:blur(5px) saturate(190%) brightness(1.08);backdrop-filter:blur(5px) saturate(190%) brightness(1.08);
+          box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),inset 1.5px 2px 2px -1px rgba(255,255,255,.95),inset -1px -1.5px 2px -1px rgba(255,255,255,.4),0 0 26px -4px rgba(59,130,246,.65),0 14px 28px -14px rgba(15,30,70,.5);
+          animation:bl-mc-glow 3s ease-in-out infinite;
           transition:transform .7s cubic-bezier(.34,2.2,.5,1)}
         .bl-mc-chip:hover{transform:scale(1.1) rotate(-2deg)}
         .bl-mc-chip:active{transform:scale(.92,1.06)}
-        .bl-mc-top{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
-        .bl-mc-day{font:800 28px/1 var(--font-head),system-ui,sans-serif;letter-spacing:-.04em}
-        .bl-mc-sub{font-size:10px;font-weight:700;opacity:.6}
+        .bl-mc-top{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+        .bl-mc-day{font:800 40px/1 var(--font-head),system-ui,sans-serif;letter-spacing:-.04em;text-shadow:0 0 14px rgba(59,130,246,.75),0 0 30px rgba(59,130,246,.45)}
+        .bl-mc-sub{font-size:12px;font-weight:700;opacity:.75}
+        .bl-mc-chip.alert{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),inset 1.5px 2px 2px -1px rgba(255,255,255,.95),inset -1px -1.5px 2px -1px rgba(255,255,255,.4),0 0 28px -2px rgba(239,68,68,.7),0 14px 28px -14px rgba(15,30,70,.5)}
         .bl-mc-chip.alert .bl-mc-top{color:#dc2626;opacity:1}
-        .bl-mc-dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 10px #ef4444;animation:bl-mc-pulse 1.8s ease-in-out infinite}
+        .bl-mc-chip.alert .bl-mc-day{text-shadow:0 0 14px rgba(239,68,68,.8),0 0 30px rgba(239,68,68,.5)}
+        @keyframes bl-mc-glow{50%{filter:brightness(1.12) drop-shadow(0 0 8px rgba(59,130,246,.45))}}
+        @media (max-width:600px){.bl-mc-chip{width:74px;height:80px;border-radius:24px}.bl-mc-day{font-size:34px}}
+        top:10px;right:11px;width:11px;height:11px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 10px #ef4444;animation:bl-mc-pulse 1.8s ease-in-out infinite}
         @keyframes bl-mc-pulse{50%{transform:scale(1.35)}}
         .bl-mc-pop{position:fixed;z-index:9990;width:min(300px,calc(100vw - 24px));padding:14px;border-radius:26px;color:var(--text,#0f172a);
           background:color-mix(in srgb,var(--surface,#fff) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
