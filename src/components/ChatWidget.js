@@ -22,10 +22,21 @@ export default function ChatWidget() {
   const panelRef = useRef(null);
   const dragRef = useRef(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [shown, setShown] = useState(false);
+  const [drag, setDrag] = useState(false);
+  const [tilt, setTilt] = useState(0);
+
+  // keep the panel mounted for a moment so the close animation can play
+  useEffect(() => {
+    if (open) { setShown(true); return; }
+    const t = setTimeout(() => setShown(false), 380);
+    return () => clearTimeout(t);
+  }, [open]);
 
   function onDragStart(e) {
     if (e.target.closest("button")) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag(true);
     dragRef.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y };
   }
   function onDragMove(e) {
@@ -40,8 +51,9 @@ export default function ChatWidget() {
     if (nt < 8) y += 8 - nt;
     if (nt + r.height > window.innerHeight - 8) y -= nt + r.height - (window.innerHeight - 8);
     setPos({ x, y });
+    setTilt(Math.max(-7, Math.min(7, e.movementX * 0.35)));
   }
-  function onDragEnd() { dragRef.current = null; }
+  function onDragEnd() { dragRef.current = null; setDrag(false); setTilt(0); }
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
@@ -73,15 +85,23 @@ export default function ChatWidget() {
 
   return (
     <div className="bl-chat">
-      {open && (
-        <div ref={panelRef} style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }} className="fixed bottom-[88px] right-4 z-50 flex max-h-[70vh] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white text-black shadow-2xl">
+      {shown && (
+        <div
+          ref={panelRef}
+          style={{
+            transform: `translate(${pos.x}px, ${pos.y}px) scale(${drag ? 1.04 : 1}) rotate(${tilt}deg)`,
+            transition: drag ? "transform .14s ease-out" : "transform .8s cubic-bezier(.34,2.2,.5,1)",
+          }}
+          className="fixed bottom-[88px] right-4 z-50 w-[min(380px,calc(100vw-2rem))]"
+        >
+        <div className={"bl-chat-panel flex max-h-[70vh] w-full flex-col overflow-hidden rounded-3xl text-black " + (open ? "is-in" : "is-out")}>
           <div
             onPointerDown={onDragStart}
             onPointerMove={onDragMove}
             onPointerUp={onDragEnd}
             onPointerCancel={onDragEnd}
             style={{ cursor: "grab", touchAction: "none" }}
-            className="flex items-center justify-between bg-black px-5 py-4 text-white"
+            className="bl-chat-head flex items-center justify-between bg-black px-5 py-4 text-white"
           >
             <div>
               <p className="text-sm font-bold">BookLinao Assistant</p>
@@ -96,7 +116,7 @@ export default function ChatWidget() {
             </button>
           </div>
 
-          <div ref={bodyRef} className="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-4">
+          <div ref={bodyRef} className="flex-1 space-y-3 overflow-y-auto p-4">
             {messages.map((m, i) => (
               <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
                 <div
@@ -128,7 +148,7 @@ export default function ChatWidget() {
           </div>
 
           {messages.length <= 1 && (
-            <div className="flex flex-wrap gap-2 border-t border-gray-100 bg-white px-4 pt-3">
+            <div className="flex flex-wrap gap-2 px-4 pt-3">
               {CHIPS.map((c) => (
                 <button
                   key={c}
@@ -146,7 +166,7 @@ export default function ChatWidget() {
               e.preventDefault();
               send();
             }}
-            className="flex gap-2 bg-white p-3"
+            className="flex gap-2 p-3"
           >
             <input
               value={input}
@@ -162,6 +182,20 @@ export default function ChatWidget() {
               Send
             </button>
           </form>
+        </div>
+        <style>{`
+          .bl-chat-panel{transform-origin:100% 100%;border:0;
+            background:linear-gradient(160deg,color-mix(in srgb,var(--surface,#fff) 70%,transparent),color-mix(in srgb,var(--surface,#fff) 48%,transparent));
+            -webkit-backdrop-filter:blur(22px) saturate(185%);backdrop-filter:blur(22px) saturate(185%);
+            box-shadow:inset 0 0 0 .75px rgba(255,255,255,.5),inset 1.5px 2px 2px -1px rgba(255,255,255,.7),inset -1px -1.5px 2px -1px rgba(255,255,255,.25),0 30px 70px -22px rgba(10,30,90,.6)}
+          .bl-chat-panel.is-in{animation:bl-chat-in .75s cubic-bezier(.34,1.7,.5,1) both}
+          .bl-chat-panel.is-out{animation:bl-chat-out .36s cubic-bezier(.6,-.3,.7,.2) forwards;pointer-events:none}
+          @keyframes bl-chat-in{from{opacity:0;transform:scale(.4) translateY(40px)}}
+          @keyframes bl-chat-out{to{opacity:0;transform:scale(.4) translateY(40px)}}
+          .bl-chat .bl-chat-panel .bl-chat-head{background:linear-gradient(135deg,color-mix(in srgb,var(--primary,#2563eb) 80%,transparent),color-mix(in srgb,var(--primary,#2563eb) 55%,transparent));color:var(--on-primary,#fff)}
+          .bl-chat .bl-chat-panel .bg-white{background:color-mix(in srgb,var(--surface,#fff) 68%,transparent)}
+          .bl-chat .bl-chat-panel input{background:color-mix(in srgb,var(--surface,#fff) 70%,transparent)}
+        `}</style>
         </div>
       )}
 
