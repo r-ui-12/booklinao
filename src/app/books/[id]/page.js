@@ -96,7 +96,7 @@ export default async function BookDetailPage({ params }) {
       <PublicNav />
       <main className="bl-detail">
         <div style={{ gridColumn: "1 / -1" }}>
-          <Link href="/catalog" className="bl-back">← Back to catalog</Link>
+
         </div>
 
         <div

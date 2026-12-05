@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Logo from "./Logo";
 import AppearanceSwitch from "./AppearanceSwitch";
 import BackButton from "./BackButton";
+import "./patron-ui.css";
 import { SoundFX } from "@/lib/sound";
 import { LIBRARY } from "@/lib/library";
 import SignOutButton from "./SignOutButton";
@@ -28,6 +29,41 @@ const ICONS = {
   out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
 };
+
+const TITLES = [
+  ["/account/card", "My library card"], ["/account/password", "Change password"], ["/account", "My account"],
+  ["/catalog", "Catalog"], ["/books", "Book details"], ["/guide", "Site guide"], ["/visit", "Visit the library"], ["/home", "Home"],
+];
+const PATRON_GUIDES = {
+  "/home": ["Home", ["Search by topic, title or feeling. The search understands meaning.", "The calendar tile shows today, or your next due date in red.", "Tap a book to see details and reserve it."]],
+  "/catalog": ["Catalog", ["Type what you want to read, even a mood or a topic.", "Use the section chips to narrow by collection.", "Open a book and press Reserve to hold it."]],
+  "/books": ["Book details", ["Check availability and reserve in one tap.", "If every copy is out, you join the queue and see the next available date."]],
+  "/account/card": ["Library card", ["Tap the card to flip it and show the QR code.", "Show it at the desk together with your physical ID to borrow."]],
+  "/account/password": ["Change password", ["Choose a new password you have not used before."]],
+  "/account": ["My account", ["See your loans, due dates and reservations.", "Cancel a reservation you no longer need."]],
+  "/guide": ["Site guide", ["A quick tour of what you can do on this site."]],
+  "/visit": ["Visit the library", ["Opening hours, location and what to bring."]],
+};
+
+function PatronInfo({ pathname }) {
+  const [open, setOpen] = useState(false);
+  const key = Object.keys(PATRON_GUIDES).sort((a, b) => b.length - a.length).find((k) => pathname === k || pathname.startsWith(k + "/"));
+  useEffect(() => setOpen(false), [pathname]);
+  if (!key) return null;
+  const [title, lines] = PATRON_GUIDES[key];
+  return (
+    <span className="bl-info-wrap" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" data-notip className="bl-info" aria-label={"How to use: " + title} aria-expanded={open}
+        onClick={() => setOpen((o) => !o)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}>i</button>
+      {open && (
+        <div className="bl-info-pop" role="tooltip">
+          <b>{title}</b>
+          <ul>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+        </div>
+      )}
+    </span>
+  );
+}
 
 function Icon({ name }) {
   return (
@@ -211,23 +247,20 @@ export default function PublicNavBar({ patronName, logout }) {
         </div>
       </aside>
 
-        <header className="bl-ptop">
-        <div className="bl-ptop-brand"><Logo href="/home" sub={null} /></div>
+      <header className="bl-ptop">
         <div className="bl-ptop-left">
           <button className="bl-icon-btn bl-pcollapse" onClick={toggleSide} aria-label={collapsed ? "Open side panel" : "Close side panel"}>
             <Icon name="menu" />
           </button>
+          <BackButton fallback="/home" roots={["/home", "/catalog", "/account", "/account/card"]} />
+          <p className="bl-top-title">{(TITLES.find(([k]) => pathname === k || pathname.startsWith(k + "/")) ?? [0, "BookLinao"])[1]}</p>
+        </div>
+        <div className="bl-ptop-right">
+          <PatronInfo pathname={pathname} />
           <Link href="/account" className="bl-userchip">
             <span className="bl-avatar">{patronName.trim().charAt(0).toUpperCase()}</span>
             {patronName.split(" ")[0]}
           </Link>
-          <BackButton fallback="/home" roots={["/home", "/catalog", "/account", "/account/card"]} />
-          {pathname !== "/home" && (
-            <form action="/catalog" className="bl-ptop-search">
-              <input name="q" placeholder="Search books by title, author, or topic" />
-              <button type="submit" className="bl-search-go" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
-            </form>
-          )}
         </div>
       </header>
         <nav className="bl-tabbar bl-tabbar-p" aria-label="Quick navigation">

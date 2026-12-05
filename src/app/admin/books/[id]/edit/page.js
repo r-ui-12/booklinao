@@ -18,7 +18,7 @@ export default async function EditBookPage({ params }) {
 
   return (
     <main className="mx-auto max-w-xl p-6">
-      <Link href="/admin/books" className="mb-3 inline-block text-sm underline">← Back to books</Link>
+
       <h1 className="mb-6 text-2xl font-bold">Edit Book</h1>
       <EditBookForm book={book} />
     </main>
