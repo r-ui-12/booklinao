@@ -1,6 +1,7 @@
 **BOOKLINAO LIBRARY SYSTEM FOR THE BOLINAO MUNICIPAL LIBRARY**
 Developed by Rei Celeste, Tryck Balangatan, and AJ Calinggangan
-Access the site by clicking this link **booklinao.vercel.app**
+[Click here to visit BookLinao](booklinao.vercel.app)
+
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
